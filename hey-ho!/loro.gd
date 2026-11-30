@@ -68,6 +68,11 @@ var _aleteo_amp := 0.0
 var _aleteo_freq := 20.0
 var _pliegue := 1.0         # 1 = alas plegadas (posado), 0 = abiertas (volando)
 
+var _pos_piedras := {}
+var _vel_piedras := {}
+var _impacto_pendiente := false
+var _t_impacto_pendiente := 0.0
+
 
 func _ready() -> void:
 	add_to_group("loro")
@@ -97,12 +102,16 @@ func prenda_retirada(gancho: int) -> void:
 
 
 func piedra_acerto() -> void:
-	if estado != Estado.ACERCANDO and estado != Estado.POSADO:
+	if estado != Estado.ACERCANDO and estado != Estado.POSADO and estado != Estado.ROBANDO:
 		return
-	var g := en_gancho
-	a_salvo[g] = true
-	loro_huyo.emit(g)
-	_huir(false, true)        # espantado: sale rápido
+	if _impacto_pendiente:
+		return
+	# Si hay una piedra en el aire acercándose, espera a que toque al loro para sincronizar el impacto
+	if _hay_piedra_volando():
+		_impacto_pendiente = true
+		_t_impacto_pendiente = 0.0
+		return
+	_ejecutar_huida_por_piedra(null)
 
 
 func reiniciar() -> void:
@@ -111,6 +120,10 @@ func reiniciar() -> void:
 	edad.clear()
 	avisado.clear()
 	a_salvo.clear()
+	_pos_piedras.clear()
+	_vel_piedras.clear()
+	_impacto_pendiente = false
+	_t_impacto_pendiente = 0.0
 	en_gancho = -1
 	estado = Estado.INACTIVO
 	ave.visible = false
@@ -123,6 +136,11 @@ func reiniciar() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_animar_alas()
+	_actualizar_tracking_piedras(delta)
+	if ave.visible and (estado == Estado.ACERCANDO or estado == Estado.POSADO or estado == Estado.ROBANDO):
+		_verificar_piedras_cercanas(delta)
+	else:
+		_impacto_pendiente = false
 	for g: int in edad.keys():
 		if not _hay_prenda_en(g):
 			_prenda_desaparecio(g)               # ya no hay nada que robar en ese gancho
@@ -160,6 +178,7 @@ func _acercar(g: int) -> void:
 	estado = Estado.ACERCANDO
 	en_gancho = g
 	t_en_gancho = 0.0
+	_impacto_pendiente = false
 	var destino := posiciones_gancho[g]
 	var ctrl := Vector3(destino.x + (origen_vuelo.x - destino.x) * 0.35, origen_vuelo.y + 0.5,
 		destino.z + (origen_vuelo.z - destino.z) * 0.35)
@@ -215,6 +234,7 @@ func _agarrar() -> void:
 
 func _huir(con_prenda: bool, asustado: bool) -> void:
 	_matar_tween()
+	_impacto_pendiente = false
 	estado = Estado.HUYENDO
 	en_gancho = -1
 	prenda.visible = con_prenda
@@ -348,6 +368,23 @@ func _crear_visual() -> void:
 	_mat_sombra = (_disco("SombraVuelo", 0.3, 0.5)).material_override
 	sombra_vuelo = get_node("SombraVuelo")
 
+	# Hitbox pegado a `ave` para detectar impactos de piedras en movimiento
+	var hitbox := Area3D.new()
+	hitbox.name = "HitboxPiedra"
+	hitbox.monitoring = true
+	hitbox.monitorable = true
+	ave.add_child(hitbox)
+
+	var col := CollisionShape3D.new()
+	col.name = "ColisionPiedra"
+	var esfera := SphereShape3D.new()
+	esfera.radius = 0.65
+	col.shape = esfera
+	hitbox.add_child(col)
+
+	hitbox.area_entered.connect(_on_piedra_entro_area)
+	hitbox.body_entered.connect(_on_piedra_entro_body)
+
 
 func _disco(nombre: String, radio: float, alfa: float) -> MeshInstance3D:
 	var d := CylinderMesh.new()
@@ -364,6 +401,99 @@ func _disco(nombre: String, radio: float, alfa: float) -> MeshInstance3D:
 	m.visible = false
 	add_child(m)
 	return m
+
+
+# ------------------------------------------------------------------ Detección de impacto con piedra
+func _actualizar_tracking_piedras(delta: float) -> void:
+	var inv_dt := 1.0 / maxf(delta, 0.0001)
+	var activas := {}
+	for p in get_tree().get_nodes_in_group("piedra"):
+		var n := p as Node3D
+		if n == null or not is_instance_valid(n) or n.is_queued_for_deletion():
+			continue
+		var id := n.get_instance_id()
+		activas[id] = true
+		if _pos_piedras.has(id):
+			_vel_piedras[id] = _pos_piedras[id].distance_to(n.global_position) * inv_dt
+		else:
+			_vel_piedras[id] = 0.0
+		_pos_piedras[id] = n.global_position
+	for id in _pos_piedras.keys():
+		if not activas.has(id):
+			_pos_piedras.erase(id)
+			_vel_piedras.erase(id)
+
+
+func _hay_piedra_volando() -> bool:
+	for p in get_tree().get_nodes_in_group("piedra"):
+		var n := p as Node3D
+		if n != null and is_instance_valid(n) and not n.is_queued_for_deletion():
+			var vel: float = _vel_piedras.get(n.get_instance_id(), 0.0)
+			if vel > 1.0 or not _pos_piedras.has(n.get_instance_id()):
+				return true
+	return false
+
+
+func _es_piedra_en_movimiento(n: Node3D) -> bool:
+	return _vel_piedras.get(n.get_instance_id(), 0.0) > 1.0
+
+
+func _verificar_piedras_cercanas(delta: float) -> void:
+	for p in get_tree().get_nodes_in_group("piedra"):
+		var n := p as Node3D
+		if n == null or not is_instance_valid(n) or n.is_queued_for_deletion():
+			continue
+		var dist := n.global_position.distance_to(ave.global_position)
+		if dist <= 0.75 and (_es_piedra_en_movimiento(n) or _impacto_pendiente):
+			_ejecutar_huida_por_piedra(n)
+			return
+
+	if _impacto_pendiente:
+		_t_impacto_pendiente += delta
+		if _t_impacto_pendiente >= 0.45:
+			_ejecutar_huida_por_piedra(null)
+
+
+func _ejecutar_huida_por_piedra(piedra_nodo: Node3D) -> void:
+	_impacto_pendiente = false
+	_t_impacto_pendiente = 0.0
+	if piedra_nodo != null and is_instance_valid(piedra_nodo) and not piedra_nodo.is_queued_for_deletion():
+		piedra_nodo.queue_free()
+	if estado != Estado.ACERCANDO and estado != Estado.POSADO and estado != Estado.ROBANDO:
+		return
+	var g := en_gancho
+	a_salvo[g] = true
+	loro_huyo.emit(g)
+	_huir(false, true)
+
+
+func _on_piedra_entro_area(area: Area3D) -> void:
+	_procesar_impacto_nodo(area)
+
+
+func _on_piedra_entro_body(body: Node3D) -> void:
+	_procesar_impacto_nodo(body)
+
+
+func _procesar_impacto_nodo(nodo: Node) -> void:
+	if not ave.visible or nodo == null:
+		return
+	var raiz := _obtener_raiz_piedra(nodo)
+	if raiz != null and is_instance_valid(raiz) and not raiz.is_queued_for_deletion():
+		if _es_piedra_en_movimiento(raiz) or _impacto_pendiente:
+			_ejecutar_huida_por_piedra(raiz)
+
+
+func _obtener_raiz_piedra(nodo: Node) -> Node3D:
+	if nodo.get_parent() is Node3D and _es_piedra(nodo.get_parent()):
+		return nodo.get_parent() as Node3D
+	if nodo is Node3D and _es_piedra(nodo):
+		return nodo as Node3D
+	return null
+
+
+func _es_piedra(nodo: Node) -> bool:
+	return nodo.is_in_group("piedra") or "piedra" in nodo.name.to_lower()
 
 
 # ------------------------------------------------------------------ Teclas de prueba
