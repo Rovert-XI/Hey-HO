@@ -10,6 +10,8 @@ extends Node
 ##     una soga ya rota cuesta 15 monedas (se descuentan del oro del día) y, si no alcanzan, no se puede reparar.
 ##   - Si una plataforma se queda sin sus dos sogas, se pierde el nivel.
 ##   - El loro solo va por ganchos que de verdad tienen una prenda colgada.
+##   - Si el pirata cae al agua (sale de las plataformas y baja de la superficie del agua), se pierde el nivel
+##     con una animación hecha por código: salpicadura, onda, el pirata se hunde y la pantalla se tiñe de rojo.
 ##   - Las sogas pasan de un nivel a otro (EstadoJuego.sogas): lo que no se repara sigue igual.
 ##     Si el nivel se pierde por sogas, se renuevan para que el siguiente intento no empiece perdido.
 ##
@@ -17,6 +19,8 @@ extends Node
 ## (El otro director, NivelControlador de juego/nivel.tscn, ya hace todo esto por su cuenta.)
 
 const TECLA_REPARAR: Key = KEY_R
+## Segundos que dura la animación de caída antes de pasar a la pantalla de Resultado.
+const DURACION_CAIDA := 2.0
 
 var sogas: SistemaSogas
 var loro: Loro
@@ -26,6 +30,9 @@ var hud: Node
 
 var _municion: Node
 var _punto_mano: Node3D
+var _pirata: Node3D                 # el cuerpo del pirata (tiene gravedad: si sale de las plataformas, cae)
+var _agua: Node3D                   # la superficie del agua del mapa
+var _cayo := false                  # ya se perdió el nivel por caer al agua (solo una vez)
 var _prendas_antes := -1
 var _secas_antes := 0
 var _r_antes := false
@@ -49,6 +56,8 @@ func _ready() -> void:
 	var pirata := raiz.find_child("CharacterBody3D2", true, false)
 	if pirata == null:
 		pirata = raiz.find_child("PlayerPirata", true, false)
+	_pirata = pirata as Node3D
+	_agua = raiz.find_child("Agua", true, false) as Node3D
 	if pirata != null:
 		_punto_mano = pirata.find_child("PuntoMano", true, false) as Node3D
 	if sogas == null:
@@ -70,15 +79,141 @@ func _ready() -> void:
 		sogas.sistema_sol.poner_nivel(EstadoJuego.nivel_actual, false)
 
 
-## Cada fotograma: lee R y, cuando el gestor termina el nivel, guarda el estado de las sogas.
+## Cada fotograma: lee R, vigila si el pirata cae y, cuando el gestor termina el nivel, guarda las sogas.
 func _process(delta: float) -> void:
 	if sogas == null:
 		return
 	_leer_reparacion(delta)
+	_vigilar_caida()
 	if not _guardado and gestor != null and bool(gestor.get("_nivel_terminado")):
 		_guardado = true
 		EstadoJuego.sogas = sogas.datos()           # lo que queda de las sogas viaja al taller
 		EstadoJuego.guardar()
+
+
+# ---------------------------------------------------------------- Caída al agua
+## Pierde el nivel si el pirata cae al agua: su altura baja de la superficie del agua del mapa.
+## (El pirata de Isabella tiene gravedad y choca con las plataformas: al salirse del borde cae.)
+func _vigilar_caida() -> void:
+	if _cayo or _pirata == null or gestor == null or bool(gestor.get("_nivel_terminado")):
+		return
+	var y_agua := _agua.global_position.y if _agua != null else -1.0
+	if _pirata.global_position.y < y_agua:
+		_on_pirata_cae()
+
+
+## El pirata cayó al agua: se cierra el nivel del gestor (se detienen el reloj y los barcos), se avisa, se
+## reproduce la animación de la caída y, cuando termina, se manda el resultado como nivel perdido.
+## Las sogas conservan su estado (pasan al siguiente intento).
+func _on_pirata_cae() -> void:
+	_cayo = true
+	gestor.set("_nivel_terminado", true)
+	_guardado = true
+	sogas.soltar_reparacion()
+	_avisar("¡El pirata cayó al agua! Fin del día", "peligro")
+	_animar_caida()
+	await get_tree().create_timer(DURACION_CAIDA).timeout     # deja ver la animación
+	EstadoJuego.nivel_actual = 1
+	EstadoJuego.terminar_nivel(1, int(gestor.get("_oro_actual")), int(gestor.get("_clientes_atendidos")), GestorNivel1.TOTAL_CLIENTES, true)
+	EstadoJuego.ultimo["motivo"] = "agua"          # para que la pantalla de resultado pueda explicar por qué
+	EstadoJuego.sogas = sogas.datos()
+	EstadoJuego.guardar()
+	Navegador.ir_a(self, Navegador.RESULTADO)
+
+
+## Animación de la caída, toda por código: salpicadura, onda en el agua, el pirata se hunde y gira, y la pantalla
+## se tiñe de rojo con un texto. No toca el script del pirata: solo detiene su física y mueve su modelo.
+func _animar_caida() -> void:
+	var raiz := get_tree().current_scene
+	var y_agua := _agua.global_position.y if _agua != null else -1.0
+	var punto := Vector3(_pirata.global_position.x, y_agua, _pirata.global_position.z)
+
+	_crear_salpicadura(raiz, punto)
+	_crear_onda(raiz, punto)
+
+	# El pirata deja de caer por física y se hunde girando mientras se encoge.
+	_pirata.set_physics_process(false)
+	var modelo := _pirata.find_child("ModeloPirataCuchito", true, false) as Node3D
+	var cuerpo: Node3D = modelo if modelo != null else _pirata
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_pirata, "global_position:y", y_agua - 1.2, 1.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	t.tween_property(cuerpo, "rotation:z", cuerpo.rotation.z + 2.2, 1.2)
+	t.tween_property(cuerpo, "scale", cuerpo.scale * 0.15, 1.2).set_delay(0.3)
+
+	_destello_rojo()
+
+
+## Chorro de gotitas que salta del agua en el punto de la caída.
+func _crear_salpicadura(raiz: Node, punto: Vector3) -> void:
+	var gotas := CPUParticles3D.new()
+	gotas.one_shot = true
+	gotas.amount = 60
+	gotas.lifetime = 1.0
+	gotas.explosiveness = 1.0
+	gotas.direction = Vector3.UP
+	gotas.spread = 35.0
+	gotas.initial_velocity_min = 2.0
+	gotas.initial_velocity_max = 4.0
+	gotas.gravity = Vector3(0.0, -9.8, 0.0)
+	var esfera := SphereMesh.new()
+	esfera.radius = 0.06
+	esfera.height = 0.12
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("#BFE8FF")
+	esfera.material = mat
+	gotas.mesh = esfera
+	raiz.add_child(gotas)
+	gotas.global_position = punto
+	gotas.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(gotas.queue_free)
+
+
+## Anillo blanco que se expande y se desvanece sobre el agua.
+func _crear_onda(raiz: Node, punto: Vector3) -> void:
+	var anillo := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.35
+	toro.outer_radius = 0.42
+	anillo.mesh = toro
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 1.0, 1.0, 0.9)
+	anillo.material_override = mat
+	raiz.add_child(anillo)
+	anillo.global_position = punto + Vector3(0.0, 0.03, 0.0)
+	var t := create_tween().set_parallel(true)
+	t.tween_property(anillo, "scale", Vector3(7.0, 1.0, 7.0), 1.4).set_ease(Tween.EASE_OUT)
+	t.tween_property(mat, "albedo_color:a", 0.0, 1.4)
+	t.chain().tween_callback(anillo.queue_free)
+
+
+## La pantalla se tiñe de rojo y aparece "¡AYYY NOO!" en el centro.
+func _destello_rojo() -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 30
+	capa.process_mode = Node.PROCESS_MODE_ALWAYS
+	var velo := ColorRect.new()
+	velo.color = Color(0.7, 0.05, 0.05, 0.0)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	capa.add_child(velo)
+	var texto := Label.new()
+	texto.text = "¡AYYY NOO!"
+	texto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	texto.add_theme_font_size_override("font_size", 72)
+	texto.add_theme_color_override("font_color", Color("#F6F1E7"))
+	texto.add_theme_constant_override("outline_size", 12)
+	texto.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.02))
+	texto.modulate.a = 0.0
+	capa.add_child(texto)
+	add_child(capa)
+	var t := create_tween().set_parallel(true)
+	t.tween_property(velo, "color:a", 0.55, 1.2)
+	t.tween_property(texto, "modulate:a", 1.0, 0.5).set_delay(0.4)
 
 
 # ---------------------------------------------------------------- Conexiones
