@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dogdm1y8kacxw" path="res://juego/nivel_controlador.gd" id="1_ctrl"]
 [ext_resource type="PackedScene" uid="uid://3gwmtsf6ove3" path="res://Scenes/borrador_nivel_1.tscn" id="2_mapa"]
-[ext_resource type="PackedScene" path="res://juego/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" uid="uid://csokgdxygbx4t" path="res://juego/hud.tscn" id="3_hud"]
 
 [node name="Nivel" type="Node" unique_id=1024532535]
 script = ExtResource("1_ctrl")

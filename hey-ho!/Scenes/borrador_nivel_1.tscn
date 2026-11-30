@@ -6,26 +6,11 @@
 [ext_resource type="Script" uid="uid://cxhffgiyn2wg0" path="res://loro.gd" id="5_r5xcc"]
 [ext_resource type="PackedScene" uid="uid://nohtuuaeq1uf" path="res://Scenes/player_pirata.tscn" id="6_7f3xw"]
 [ext_resource type="Script" uid="uid://kfrry6paltoy" path="res://cielo_atardecer.gd" id="6_wnnrj"]
-[ext_resource type="Texture2D" uid="uid://dl0sopwxj0j5n" path="res://Assets/Cuadros_Inventario/BttnResortera/normal.png" id="7_satd5"]
 [ext_resource type="Script" uid="uid://c76h5yqqdv63k" path="res://Scenes/equipment_manager.gd" id="7_wwye2"]
 [ext_resource type="PackedScene" uid="uid://gg4j31gb3604" path="res://Scenes/resortera_item.tscn" id="8_p2u03"]
-[ext_resource type="Texture2D" uid="uid://6qhuqnlibm2t" path="res://Assets/Cuadros_Inventario/BttnResortera/pressed.png" id="8_vym6w"]
-[ext_resource type="Texture2D" uid="uid://uw7jgq28fo34" path="res://Assets/Cuadros_Inventario/BttnResortera/hover.png" id="9_satd5"]
-[ext_resource type="Texture2D" uid="uid://dfamo4a4ktf07" path="res://Assets/Cuadros_Inventario/BttnResortera/disabled.png" id="10_t6u4c"]
-[ext_resource type="Texture2D" uid="uid://epuh67n36xgg" path="res://Assets/Cuadros_Inventario/BttnResortera/focused.png" id="11_i66cl"]
-[ext_resource type="Texture2D" uid="uid://bx6u2tluttwhb" path="res://Assets/Cuadros_Inventario/BttnPiedra/normal.png" id="13_vajee"]
-[ext_resource type="Texture2D" uid="uid://cai0fpvdlq2ri" path="res://Assets/Cuadros_Inventario/BttnPiedra/pressed.png" id="14_lyd35"]
-[ext_resource type="Texture2D" uid="uid://cd2li2ndmfr0r" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/normal.png" id="14_n0hbx"]
-[ext_resource type="Texture2D" uid="uid://cl0scddbcyc53" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/pressed.png" id="15_aica6"]
-[ext_resource type="Texture2D" uid="uid://h4cmamudhlys" path="res://Assets/Cuadros_Inventario/BttnPiedra/hover.png" id="15_opdkc"]
 [ext_resource type="Script" uid="uid://dgxnkqcht0rec" path="res://Scenes/municion_manager.gd" id="16_6l15b"]
-[ext_resource type="Texture2D" uid="uid://d173qw6ukk0vl" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/hover.png" id="16_hwnhy"]
-[ext_resource type="Texture2D" uid="uid://yqwpeaxcx5dp" path="res://Assets/Cuadros_Inventario/BttnPiedra/disabled.png" id="16_pyv4c"]
 [ext_resource type="PackedScene" uid="uid://dw76i27ua8uma" path="res://Scenes/prenda_recolectable.tscn" id="17_i66cl"]
-[ext_resource type="Texture2D" uid="uid://umndusf6ljhk" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/disabled.png" id="17_ktdqb"]
-[ext_resource type="Texture2D" uid="uid://crjpuavbvhc0m" path="res://Assets/Cuadros_Inventario/BttnPiedra/focused.png" id="17_yosrx"]
 [ext_resource type="Script" uid="uid://wogiy2030y7" path="res://Scenes/lanzador_prenda.gd" id="18_q6bmp"]
-[ext_resource type="Texture2D" uid="uid://cpea26vy17jrj" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/focused.png" id="18_vajee"]
 [ext_resource type="PackedScene" uid="uid://yvbhs74efvve" path="res://Scenes/prenda_proyectil.tscn" id="19_q6bmp"]
 [ext_resource type="PackedScene" uid="uid://crd2qpr8o6wwa" path="res://Scenes/canasto_clientes.tscn" id="20_y7ef4"]
 [ext_resource type="PackedScene" uid="uid://kndalb1fpdwd" path="res://Scenes/piedra_pirata.tscn" id="25_7f3xw"]
@@ -206,58 +191,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6315912, 0, 0.7771151)
 [node name="CharacterBody3D2" parent="PlayerPirata" unique_id=2082758314 instance=ExtResource("6_7f3xw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, 0)
 
-[node name="BarraInventario" type="Node3D" parent="." unique_id=608391529]
-
-[node name="InventarioHotbar" type="CanvasLayer" parent="BarraInventario" unique_id=901210087]
-visible = false
-
-[node name="HBoxContainer" type="HBoxContainer" parent="BarraInventario/InventarioHotbar" unique_id=1221904233]
-custom_minimum_size = Vector2(72, 72)
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -36.0
-offset_top = -77.0
-offset_right = 36.0
-grow_horizontal = 2
-grow_vertical = 0
-alignment = 1
-
-[node name="ResorteraBttn" type="TextureButton" parent="BarraInventario/InventarioHotbar/HBoxContainer" unique_id=1891790194]
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-texture_normal = ExtResource("7_satd5")
-texture_pressed = ExtResource("8_vym6w")
-texture_hover = ExtResource("9_satd5")
-texture_disabled = ExtResource("10_t6u4c")
-texture_focused = ExtResource("11_i66cl")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="PiedraBttn" type="TextureButton" parent="BarraInventario/InventarioHotbar/HBoxContainer" unique_id=280666776]
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-texture_normal = ExtResource("13_vajee")
-texture_pressed = ExtResource("14_lyd35")
-texture_hover = ExtResource("15_opdkc")
-texture_disabled = ExtResource("16_pyv4c")
-texture_focused = ExtResource("17_yosrx")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="CanaPescarBttn" type="TextureButton" parent="BarraInventario/InventarioHotbar/HBoxContainer" unique_id=1558759501]
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-texture_normal = ExtResource("14_n0hbx")
-texture_pressed = ExtResource("15_aica6")
-texture_hover = ExtResource("16_hwnhy")
-texture_disabled = ExtResource("17_ktdqb")
-texture_focused = ExtResource("18_vajee")
-ignore_texture_size = true
-stretch_mode = 0
-
 [node name="EquipmentManager" type="Node" parent="." unique_id=217688207]
 script = ExtResource("7_wwye2")
 escena_resortera_3d = ExtResource("8_p2u03")
@@ -383,7 +316,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7910085, 0, 2.7217588)
 [node name="Hud" parent="." unique_id=2035053463 instance=ExtResource("37_hud")]
 mostrar_lista_pedidos = false
 mostrar_boton_pausa = true
-
-[connection signal="pressed" from="BarraInventario/InventarioHotbar/HBoxContainer/ResorteraBttn" to="EquipmentManager" method="seleccionar_item" binds= [1]]
-[connection signal="pressed" from="BarraInventario/InventarioHotbar/HBoxContainer/PiedraBttn" to="EquipmentManager" method="seleccionar_item" binds= [2]]
-[connection signal="pressed" from="BarraInventario/InventarioHotbar/HBoxContainer/CanaPescarBttn" to="EquipmentManager" method="seleccionar_item" binds= [3]]

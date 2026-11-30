@@ -32,7 +32,6 @@ const PLATAFORMAS := {
 @onready var _barcos: Label = %Barcos
 @onready var _boton_pausa: Button = %BotonPausa
 @onready var _panel_carga: PanelContainer = $Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga
-@onready var _lista_pedidos: VBoxContainer = %ListaPedidos
 @onready var _franja: ColorRect = %Franja
 @onready var _relleno: ColorRect = %Relleno
 @onready var _aviso: Label = %AvisoTexto
@@ -44,7 +43,6 @@ const PLATAFORMAS := {
 @onready var _extra_piedra: Label = %ExtraPiedra
 
 var _filas_sogas: Dictionary = {}
-var _pedidos: Dictionary = {}
 var _oro_actual := 0
 var _oro_minimo := 0
 var _oro_maximo := 90
@@ -102,7 +100,6 @@ func iniciar_nivel(numero: int) -> void:
 	mostrar_carga(false)
 	set_carga(0.0)
 	_actualizar_pistas()
-	_asegurar_filas_sogas()
 
 
 func configurar_jornada(duracion: float, total_barcos: int, oro_maximo: int, oro_minimo: int) -> void:
@@ -114,23 +111,6 @@ func configurar_jornada(duracion: float, total_barcos: int, oro_maximo: int, oro
 	set_barcos(0, total_barcos)
 	set_oro(0)
 	set_tiempo(duracion)
-
-
-func conectar_sogas(sistema: SistemaSogas) -> void:
-	_asegurar_filas_sogas()
-	for plataforma: String in PLATAFORMAS:
-		var fila := _filas_sogas[plataforma] as FilaSoga
-		fila.poner_resistencia(0, float(sistema.sogas[plataforma][0]))
-		fila.poner_resistencia(1, float(sistema.sogas[plataforma][1]))
-		fila.poner_inestable(bool(sistema.desestab[plataforma]))
-		_filas_sogas[plataforma] = fila
-
-	if not sistema.soga_cambio.is_connected(_al_cambiar_soga):
-		sistema.soga_cambio.connect(_al_cambiar_soga)
-	if not sistema.plataforma_desestabilizada.is_connected(_al_cambiar_estabilidad):
-		sistema.plataforma_desestabilizada.connect(_al_cambiar_estabilidad)
-	if not sistema.reparacion_progreso.is_connected(_al_cambiar_reparacion):
-		sistema.reparacion_progreso.connect(_al_cambiar_reparacion)
 
 
 func conectar_loro(loro: Loro) -> void:
@@ -166,33 +146,12 @@ func set_carga(fraccion: float) -> void:
 	_panel_carga.visible = carga > 0.0 or _carga_mostrada
 
 
-func mostrar_carga(visible: bool) -> void:
-	_carga_mostrada = visible
-	if not visible:
+func mostrar_carga(mostrar: bool) -> void:
+	_carga_mostrada = mostrar
+	if not mostrar:
 		set_carga(0.0)
 	else:
 		_panel_carga.show()
-
-
-func poner_soga(plataforma: String, indice: int, resistencia: float) -> void:
-	_asegurar_filas_sogas()
-	var fila := _filas_sogas.get(plataforma) as FilaSoga
-	if is_instance_valid(fila):
-		fila.poner_resistencia(indice, resistencia)
-
-
-func poner_inestable(plataforma: String, inestable: bool) -> void:
-	_asegurar_filas_sogas()
-	var fila := _filas_sogas.get(plataforma) as FilaSoga
-	if is_instance_valid(fila):
-		fila.poner_inestable(inestable)
-
-
-func poner_reparacion(plataforma: String, fraccion: float) -> void:
-	_asegurar_filas_sogas()
-	var fila := _filas_sogas.get(plataforma) as FilaSoga
-	if is_instance_valid(fila):
-		fila.poner_reparacion(fraccion)
 
 
 func alerta_borde(segundos: float) -> void:
@@ -210,29 +169,6 @@ func equipar(item: String) -> void:
 	_slot_piedra.modulate = Color("#ffe4a3") if item == "piedra" else Color.WHITE
 	_slot_cana.modulate = Color("#ffe4a3") if item == "cana" else Color.WHITE
 
-
-func agregar_pedido(id: int, titulo: String, paciencia: float, prendas: int) -> void:
-	if _pedidos.has(id):
-		return
-	if not mostrar_lista_pedidos:
-		return
-	var barra := ESCENA_BARRA_PACIENCIA.instantiate() as BarraPaciencia
-	_lista_pedidos.add_child(barra)
-	barra.configurar(titulo, paciencia, prendas)
-	_pedidos[id] = barra
-
-
-func actualizar_pedido(id: int, restante: float) -> void:
-	var barra := _pedidos.get(id) as BarraPaciencia
-	if is_instance_valid(barra):
-		barra.actualizar(restante)
-
-
-func quitar_pedido(id: int, entregado: bool) -> void:
-	var barra := _pedidos.get(id) as BarraPaciencia
-	_pedidos.erase(id)
-	if is_instance_valid(barra):
-		barra.cerrar(entregado)
 
 
 func mostrar_pago(cantidad: int) -> void:
@@ -279,13 +215,6 @@ func _actualizar_pistas() -> void:
 			(nodo as Control).visible = EstadoJuego.pistas_teclas
 
 
-func _asegurar_filas_sogas() -> void:
-	if not _filas_sogas.is_empty():
-		return
-	for plataforma: String in PLATAFORMAS:
-		var fila := ESCENA_FILA_SOGA.instantiate() as FilaSoga
-		fila.configurar(plataforma, PLATAFORMAS[plataforma])
-		_filas_sogas[plataforma] = fila
 
 
 func _configurar_oro(maximo: int, minimo: int) -> void:
