@@ -4,10 +4,55 @@ class_name PiedraPirata
 
 @export_tool_button("Generar / Actualizar Piedra") var btn_generar := _generar_malla_piedra
 
+var _pos_anterior := Vector3.ZERO
+var _tiempo_quieta := 0.0
+var _ya_se_movio := false
+var _area_colision: Area3D
+
 
 func _ready() -> void:
+	add_to_group("piedra")
 	if get_node_or_null("MallaPiedra") == null:
 		_generar_malla_piedra()
+	if not Engine.is_editor_hint() and get_node_or_null("AreaColisionPiedra") == null:
+		_crear_colision_piedra()
+	_pos_anterior = global_position
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() or _area_colision == null:
+		return
+	var velocidad := global_position.distance_to(_pos_anterior) / maxf(delta, 0.0001)
+	_pos_anterior = global_position
+
+	if velocidad > 1.5:
+		_ya_se_movio = true
+		_tiempo_quieta = 0.0
+		_area_colision.monitoring = true
+		_area_colision.monitorable = true
+	else:
+		_area_colision.monitoring = false
+		_area_colision.monitorable = false
+		if _ya_se_movio:
+			_tiempo_quieta += delta
+			if _tiempo_quieta >= 0.4:
+				queue_free()
+
+
+func _crear_colision_piedra() -> void:
+	_area_colision = Area3D.new()
+	_area_colision.name = "AreaColisionPiedra"
+	_area_colision.monitoring = false
+	_area_colision.monitorable = false
+	_area_colision.add_to_group("piedra")
+	add_child(_area_colision)
+
+	var col := CollisionShape3D.new()
+	col.name = "ColisionPiedra"
+	var esfera := SphereShape3D.new()
+	esfera.radius = 0.28
+	col.shape = esfera
+	_area_colision.add_child(col)
 
 
 func _generar_malla_piedra() -> void:

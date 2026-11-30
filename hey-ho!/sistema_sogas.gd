@@ -2,10 +2,12 @@ class_name SistemaSogas
 extends Node3D
 ## Sogas de las tres plataformas (lavadora, tendedero y despacho), dos por plataforma.
 ## El desgaste se VE sobre la propia soga: pasa de su color original (madera) a rojo a medida que se gasta.
-##   Desgaste total (resistencia 0) -> la soga queda CRÍTICA: parpadea en rojo y tiene T_ROTURA (30 s) para repararse.
+##   Cada prenda lanzada desgasta UNA soga elegida al AZAR entre las seis (no depende de dónde esté el pirata).
+##   Desgaste total (resistencia 0) -> la soga queda CRÍTICA: parpadea en rojo y tiene T_ROTURA (10 s) para repararse.
 ##   Reparada a tiempo              -> no cuesta nada.
-##   Pasan los 30 s sin repararla   -> la soga se ROMPE y la plataforma queda DESESTABILIZADA. Repararla ya cuesta
-##                                     COSTO_REPARACION (5 monedas).
+##   Pasan los 10 s sin repararla   -> la soga se ROMPE y la plataforma queda DESESTABILIZADA. Repararla ya cuesta
+##                                     COSTO_REPARACION (15 monedas); sin monedas suficientes no se puede reparar.
+##   El estado de las sogas pasa de un nivel a otro (datos()/cargar()): lo que no se repara sigue igual.
 ##   Las dos sogas rotas            -> la plataforma se suelta y se PIERDE el nivel.
 ##   Bajo 30 de resistencia         -> la franja de la resortera se angosta (0,3 s -> 0,15 s) y el sol se pone en alerta.
 ## Reparar: mantener una tecla 2 s con el personaje JUNTO A LA SOGA (a menos de ALCANCE_REPARACION en x). Cada soga
@@ -21,8 +23,9 @@ signal soga_cambio(plataforma: String, indice: int, resistencia: float)
 signal plataforma_desestabilizada(plataforma: String, desestabilizada: bool)
 signal reparacion_progreso(plataforma: String, fraccion: float)
 signal reparacion_cobrada(costo: int)
-signal soga_en_peligro(plataforma: String, indice: int)   # el desgaste llegó al máximo: empiezan los 30 s
-signal soga_rota(plataforma: String, indice: int)         # pasaron los 30 s sin repararla
+signal reparacion_sin_fondos(costo: int)                  # quiso reparar una soga rota sin tener las monedas
+signal soga_en_peligro(plataforma: String, indice: int)   # el desgaste llegó al máximo: empiezan los 10 s
+signal soga_rota(plataforma: String, indice: int)         # pasaron los 10 s sin repararla
 signal nivel_perdido
 
 const RES_MAX := 100.0
@@ -30,9 +33,9 @@ const UMBRAL_PELIGRO := 30.0
 const T_REPARAR := 2.0
 const RES_REPARADA := 50.0
 ## Segundos que tiene el jugador para reparar una soga con el desgaste al máximo antes de que se rompa.
-const T_ROTURA := 30.0
+const T_ROTURA := 10.0
 ## Lo que cuesta reparar una soga YA ROTA (si se repara antes de romperse, no cuesta nada).
-const COSTO_REPARACION := 5
+const COSTO_REPARACION := 15
 const MADERA := Color("#8B5A2B")
 const ROJO := Color("#D63A3A")
 const ROJO_VIVO := Color("#FF2A2A")      # fase clara del parpadeo
@@ -63,15 +66,20 @@ const SOGAS := {
 }
 
 @export var sistema_sol: SistemaSol
-## Desgaste que sufre una soga por cada prenda lanzada (de 100 de resistencia: con 6 lanzamientos sobre la misma soga
-## llega a 0, empieza a parpadear y comienza la cuenta atrás de 30 s). El tiro cae en la plataforma y se reparte
-## entre sus dos sogas según dónde caiga.
-@export var desgaste_por_lanzamiento := 17.0
+## Desgaste que sufre la soga elegida al azar por cada prenda lanzada (de 100 de resistencia: con 2 golpes sobre la
+## misma soga llega a 0, empieza a parpadear y comienza la cuenta atrás de 10 s). Con seis sogas al azar, ya en el
+## nivel 1 alguna llega a 0 y hay que repararla.
+@export var desgaste_por_lanzamiento := 50.0
 ## Desgaste de las sogas del despacho por cada pedido entregado (3 entregas sobre la misma soga la dejan en 0).
 @export var desgaste_por_pedido := 34.0
 ## Multiplica todo el desgaste. Útil para DEMOSTRAR la mecánica sin jugar el nivel entero (por ejemplo 10).
 @export var multiplicador_desgaste := 1.0
 @export var modo_prueba := false
+## Generador del azar del desgaste (las pruebas le ponen una semilla fija).
+var rng := RandomNumberGenerator.new()
+## Pregunta si hay monedas para pagar una reparación (el nivel la pone: recibe el costo y devuelve true/false).
+## Sin validador, siempre se puede pagar.
+var puede_pagar: Callable = Callable()
 
 var sogas := {
 	"lavadora": [RES_MAX, RES_MAX],
@@ -101,12 +109,26 @@ var reparacion_bloqueada := false
 
 
 func _ready() -> void:
+	rng.randomize()
 	_crear_visuales()
+	_montar_controlador.call_deferred()
 	if modo_prueba:
 		soga_cambio.connect(func(p, i, r): print("soga ", p, " ", i, ": ", snappedf(r, 0.1)))
 		plataforma_desestabilizada.connect(func(p, d): print("plataforma ", p, " desestabilizada: ", d))
 		nivel_perdido.connect(func(): print("nivel perdido"))
 		reparacion_cobrada.connect(func(c): print("cobro de reparación: ", c))
+
+
+## Si el nivel lo dirige GestorNivel1 (borrador_nivel_1.tscn), crea el ControladorSogas que conecta las sogas y el
+## loro con ese nivel. En juego/nivel.tscn lo hace NivelControlador, y en escenas de prueba no se crea nada.
+func _montar_controlador() -> void:
+	if modo_prueba or get_node_or_null("ControladorSogas") != null:
+		return
+	if get_tree().get_first_node_in_group("gestor_nivel") == null:
+		return
+	var c := ControladorSogas.new()
+	c.name = "ControladorSogas"
+	add_child(c)
 
 
 # ------------------------------------------------------------------ Consultas
@@ -170,9 +192,20 @@ func datos() -> Dictionary:
 
 
 # ------------------------------------------------------------------ Desgaste
-func registrar_lanzamiento(lado: String, x := NAN) -> void:
-	var p := "lavadora" if lado == "izquierda" else "tendedero"
-	_desgastar(p, x, desgaste_por_lanzamiento)
+## Cada prenda lanzada desgasta UNA soga al azar entre las seis que aún trabajan (ni rotas ni ya en 0).
+## Los parámetros se conservan solo por compatibilidad con quien llama: el desgaste ya no depende del lado ni de la x.
+func registrar_lanzamiento(_lado := "", _x := NAN) -> void:
+	if perdido:
+		return
+	var candidatas: Array = []
+	for p: String in sogas.keys():
+		for i in 2:
+			if sogas[p][i] > 0.0 and not rotas[p][i]:
+				candidatas.append([p, i])
+	if candidatas.is_empty():
+		return
+	var c: Array = candidatas[rng.randi_range(0, candidatas.size() - 1)]
+	_poner(c[0], c[1], sogas[c[0]][c[1]] - desgaste_por_lanzamiento * multiplicador_desgaste)
 
 
 func registrar_pedido(z := NAN) -> void:
@@ -182,13 +215,16 @@ func registrar_pedido(z := NAN) -> void:
 # ------------------------------------------------------------------ Reparación
 ## Un paso de reparación. Devuelve true cuando se completa.
 ## Repara la soga `indice` de la plataforma (sin indicarlo, la más urgente: la de menor resistencia).
-## Si estaba ROTA, cobra COSTO_REPARACION; si todavía no se había roto (aunque estuviera parpadeando), no cobra nada.
+## Si estaba ROTA, cobra COSTO_REPARACION (y si no hay monedas suficientes no se repara); si todavía no se había roto (aunque estuviera parpadeando), no cobra nada.
 func reparar(p: String, delta: float, indice := -1) -> bool:
 	if perdido:
 		return false
 	var i := indice if indice >= 0 else (0 if sogas[p][0] <= sogas[p][1] else 1)
 	var actual: float = sogas[p][i]
 	if actual >= RES_MAX:
+		return false
+	if rotas[p][i] and puede_pagar.is_valid() and not puede_pagar.call(COSTO_REPARACION):
+		reparacion_sin_fondos.emit(COSTO_REPARACION)      # soga rota y sin monedas: no se puede reparar
 		return false
 	if _indice_reparando[p] != i:         # cambió de soga a mitad de la reparación: se empieza de cero
 		progreso[p] = 0.0
@@ -200,7 +236,7 @@ func reparar(p: String, delta: float, indice := -1) -> bool:
 		reparacion_progreso.emit(p, 0.0)     # reparación terminada: se apaga el indicador de la soga
 		var estaba_rota: bool = rotas[p][i]
 		rotas[p][i] = false
-		tiempo_rotura[p][i] = -1.0           # deja de estar crítica: se reinicia la cuenta de los 30 s
+		tiempo_rotura[p][i] = -1.0           # deja de estar crítica: se reinicia la cuenta de los 10 s
 		_poner(p, i, RES_REPARADA if actual <= 0.0 else actual + RES_REPARADA)
 		if estaba_rota:
 			reparacion_cobrada.emit(COSTO_REPARACION)
@@ -282,7 +318,7 @@ func _poner(p: String, i: int, valor: float) -> void:
 	if sogas[p][i] > 0.0:
 		tiempo_rotura[p][i] = -1.0
 	elif not rotas[p][i] and tiempo_rotura[p][i] < 0.0:
-		tiempo_rotura[p][i] = T_ROTURA       # desgaste al máximo: empieza la cuenta de 30 s
+		tiempo_rotura[p][i] = T_ROTURA       # desgaste al máximo: empieza la cuenta de 10 s
 		soga_en_peligro.emit(p, i)
 	soga_cambio.emit(p, i, sogas[p][i])
 	_pintar(p, i)
@@ -410,8 +446,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not modo_prueba or k == null or not k.pressed or k.echo:
 		return
 	match k.keycode:
-		KEY_1: registrar_lanzamiento("izquierda", -1.0)
-		KEY_2: registrar_lanzamiento("derecha", 7.5)
+		KEY_1: registrar_lanzamiento()
+		KEY_2: registrar_lanzamiento()
 		KEY_3: _poner("lavadora", 0, 25.0)
 		KEY_4: _poner("lavadora", 0, 0.0)
 		KEY_5: _poner("lavadora", 1, 0.0)

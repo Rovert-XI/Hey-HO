@@ -52,16 +52,59 @@ func _correr() -> void:
 	copia["lavadora"][0] = 99.0
 	check(sg.sogas["lavadora"][0] == 20.0, "cambiar la copia no toca las sogas")
 
-	print("[3] multiplicador de desgaste")
+	print("[3] desgaste al azar y multiplicador")
 	sg.cargar({})
-	sg.registrar_lanzamiento("izquierda", -1.0)
-	check(sg.sogas["lavadora"][0] == 83.0, "×1: -17")
+	sg.rng.seed = 7
+	sg.registrar_lanzamiento()
+	var tocadas := 0
+	for p: String in sg.sogas.keys():
+		for r: float in sg.sogas[p]:
+			if r == 50.0:
+				tocadas += 1
+	check(tocadas == 1, "un tiro desgasta UNA sola soga (-50): %d" % tocadas)
+	sg.cargar({})
+	var visto := {}
+	for i in 60:
+		sg.cargar({})
+		sg.registrar_lanzamiento("izquierda", -1.0)      # el lado y la x ya no importan
+		for p: String in sg.sogas.keys():
+			for k in 2:
+				if sg.sogas[p][k] < 100.0:
+					visto[p + str(k)] = true
+	check(visto.size() == 6, "con muchos tiros se desgastan las seis sogas (azar): %d de 6" % visto.size())
+	sg.cargar({})
 	sg.multiplicador_desgaste = 2.0
-	sg.registrar_lanzamiento("derecha", 7.5)
-	check(sg.sogas["tendedero"][1] == 66.0, "×2: -34")
 	sg.registrar_pedido(-0.4)
 	check(sg.sogas["despacho"][0] == 32.0, "×2 en el despacho: -68")
 	sg.multiplicador_desgaste = 1.0
+	sg.cargar({"lavadora": [0.0, 100.0], "tendedero": [0.0, 100.0], "despacho": [100.0, 100.0]})
+	for i in 40:
+		sg.registrar_lanzamiento()
+	check(sg.sogas["lavadora"][0] == 0.0 and sg.sogas["tendedero"][0] == 0.0, "las sogas en 0 no se siguen desgastando")
+	check(SistemaSogas.T_ROTURA == 10.0 and SistemaSogas.COSTO_REPARACION == 15, "10 s para repararla y 15 monedas si se rompió")
+
+	print("[3b] sin monedas no se repara una soga rota")
+	sg.cargar({"lavadora": [0.0, 100.0], "tendedero": [100.0, 100.0], "despacho": [100.0, 100.0]})
+	var sin_fondos := [0]
+	var cobros := [0]
+	sg.reparacion_sin_fondos.connect(func(_c): sin_fondos[0] += 1)
+	sg.reparacion_cobrada.connect(func(_c): cobros[0] += 1)
+	var oro := [10]
+	sg.puede_pagar = func(c: int) -> bool: return oro[0] >= c
+	for i in 150:
+		sg.mantener_reparacion("lavadora", 1.0 / 60.0, 0)
+	check(sg.sogas["lavadora"][0] == 0.0 and sin_fondos[0] > 0 and cobros[0] == 0, "con 10 monedas (cuesta 15) no se repara ni se cobra")
+	oro[0] = 15
+	for i in 150:
+		sg.mantener_reparacion("lavadora", 1.0 / 60.0, 0)
+	check(sg.sogas["lavadora"][0] == 50.0 and cobros[0] == 1, "con 15 monedas sí se repara y se cobra una vez")
+	sg.soltar_reparacion()
+	sg.cargar({"lavadora": [20.0, 100.0], "tendedero": [100.0, 100.0], "despacho": [100.0, 100.0]})
+	oro[0] = 0
+	for i in 150:
+		sg.mantener_reparacion("lavadora", 1.0 / 60.0, 0)
+	check(sg.sogas["lavadora"][0] == 70.0, "reparar una soga SIN romper es gratis aunque no haya monedas")
+	sg.puede_pagar = Callable()
 
 	print("[4] reparación pública")
 	sg.cargar({"lavadora": [0.0, 100.0], "tendedero": [100.0, 100.0], "despacho": [100.0, 100.0]})
@@ -82,10 +125,10 @@ func _correr() -> void:
 	sg.cargar({})
 	sg._poner("tendedero", 0, 0.0)
 	sg._poner("tendedero", 1, 0.0)
-	check(perdidos[0] == 0, "las dos en 0 todavía no pierden: tienen 30 s para repararse")
-	sg._process(SistemaSogas.T_ROTURA + 0.1)   # pasan los 30 s sin repararlas: se rompen las dos
+	check(perdidos[0] == 0, "las dos en 0 todavía no pierden: tienen 10 s para repararse")
+	sg._process(SistemaSogas.T_ROTURA + 0.1)   # pasan los 10 s sin repararlas: se rompen las dos
 	check(perdidos[0] == 1 and sg.perdido, "las dos sogas de una plataforma rotas: nivel_perdido (una sola vez)")
-	sg.registrar_lanzamiento("derecha", 7.5)
+	sg.registrar_lanzamiento()
 	check(perdidos[0] == 1, "ya perdido: no se desgasta mas ni se avisa dos veces")
 	sg.reiniciar()
 	check(not sg.perdido and sg.sogas["tendedero"][0] == 100.0 and s.apagado == 1.0 and s.peligro == 0.0, "reiniciar deja sogas, luz y peligro como nuevos")
