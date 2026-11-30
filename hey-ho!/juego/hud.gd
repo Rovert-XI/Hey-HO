@@ -31,8 +31,6 @@ const PLATAFORMAS := {
 @onready var _texto_reparacion: Label = %TextoReparacion
 @onready var _barcos: Label = %Barcos
 @onready var _boton_pausa: Button = %BotonPausa
-@onready var _panel_carga: PanelContainer = $Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga
-@onready var _lista_pedidos: VBoxContainer = %ListaPedidos
 @onready var _franja: ColorRect = %Franja
 @onready var _relleno: ColorRect = %Relleno
 @onready var _aviso: Label = %AvisoTexto
@@ -98,8 +96,6 @@ func iniciar_nivel(numero: int) -> void:
 	set_oro(0)
 	set_tiempo(float(datos.duracion))
 	equipar("resortera")
-	mostrar_carga(false)
-	set_carga(0.0)
 	_actualizar_pistas()
 	_asegurar_filas_sogas()
 
@@ -158,15 +154,10 @@ func set_piedras(cantidad: int) -> void:
 	_extra_piedra.text = str(maxi(cantidad, 0))
 
 
-func set_carga(fraccion: float) -> void:
-	var carga := clampf(fraccion, 0.0, 1.0)
-	_relleno.anchor_right = carga
-	_franja.visible = carga > 0.0
-	_panel_carga.hide()
 
 
-func mostrar_carga(_visible: bool) -> void:
-	_panel_carga.hide()
+
+
 
 
 func poner_soga(plataforma: String, indice: int, resistencia: float) -> void:
@@ -220,18 +211,6 @@ func _estilizar_slot(slot: Control, activo: bool) -> void:
 	estilo.shadow_offset = Vector2(0, 1)
 	slot.add_theme_stylebox_override("panel", estilo)
 	slot.modulate = Color.WHITE
-
-
-func agregar_pedido(id: int, titulo: String, paciencia: float, prendas: int) -> void:
-	if _pedidos.has(id):
-		return
-	if not mostrar_lista_pedidos:
-		return
-	var barra := ESCENA_BARRA_PACIENCIA.instantiate() as BarraPaciencia
-	_lista_pedidos.add_child(barra)
-	barra.configurar(titulo, paciencia, prendas)
-	_pedidos[id] = barra
-
 
 func actualizar_pedido(id: int, restante: float) -> void:
 	var barra := _pedidos.get(id) as BarraPaciencia
