@@ -102,11 +102,24 @@ var reparacion_bloqueada := false
 
 func _ready() -> void:
 	_crear_visuales()
+	_montar_controlador.call_deferred()
 	if modo_prueba:
 		soga_cambio.connect(func(p, i, r): print("soga ", p, " ", i, ": ", snappedf(r, 0.1)))
 		plataforma_desestabilizada.connect(func(p, d): print("plataforma ", p, " desestabilizada: ", d))
 		nivel_perdido.connect(func(): print("nivel perdido"))
 		reparacion_cobrada.connect(func(c): print("cobro de reparación: ", c))
+
+
+## Si el nivel lo dirige GestorNivel1 (borrador_nivel_1.tscn), crea el ControladorSogas que conecta las sogas y el
+## loro con ese nivel. En juego/nivel.tscn lo hace NivelControlador, y en escenas de prueba no se crea nada.
+func _montar_controlador() -> void:
+	if modo_prueba or get_node_or_null("ControladorSogas") != null:
+		return
+	if get_tree().get_first_node_in_group("gestor_nivel") == null:
+		return
+	var c := ControladorSogas.new()
+	c.name = "ControladorSogas"
+	add_child(c)
 
 
 # ------------------------------------------------------------------ Consultas

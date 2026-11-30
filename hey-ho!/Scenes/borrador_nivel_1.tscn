@@ -175,6 +175,10 @@ script = ExtResource("2_wwye2")
 [node name="SistemaSogas" type="Node3D" parent="." unique_id=276943459]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.013605118, 0, 0.7930393)
 script = ExtResource("4_6wmma")
+desgaste_por_lanzamiento = null
+desgaste_por_pedido = null
+multiplicador_desgaste = null
+modo_prueba = null
 
 [node name="Loro" type="Node3D" parent="." unique_id=521108181]
 script = ExtResource("5_r5xcc")
