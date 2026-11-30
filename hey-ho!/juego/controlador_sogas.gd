@@ -4,19 +4,19 @@ extends Node
 ##
 ## El director de ese nivel es GestorNivel1 (Isabella): lleva el reloj, los barcos y el oro. Este nodo NO
 ## lo reemplaza ni toca su archivo: solo conecta MIS piezas (sogas, loro, sol) con el resto del mapa:
-##   - Cada prenda lanzada con la resortera desgasta la soga de la plataforma donde cae.
+##   - Cada prenda lanzada con la resortera desgasta UNA soga al azar entre las seis.
 ##   - Cada entrega en el despacho desgasta las sogas del despacho.
-##   - R (mantener) repara la soga que el pirata tiene al lado. Reparar ANTES de romperse es gratis;
-##     una soga ya rota cuesta 5 monedas (se descuentan del oro del día).
+##   - R (mantener) repara la soga que el pirata tiene al lado. Reparar ANTES de romperse es gratis (hay 10 s);
+##     una soga ya rota cuesta 15 monedas (se descuentan del oro del día) y, si no alcanzan, no se puede reparar.
 ##   - Si una plataforma se queda sin sus dos sogas, se pierde el nivel.
 ##   - El loro solo va por ganchos que de verdad tienen una prenda colgada.
-##   - Las sogas pasan de un día a otro (EstadoJuego.sogas).
+##   - Las sogas pasan de un nivel a otro (EstadoJuego.sogas): lo que no se repara sigue igual.
+##     Si el nivel se pierde por sogas, se renuevan para que el siguiente intento no empiece perdido.
 ##
 ## No hace falta ponerlo en la escena: SistemaSogas lo crea solo cuando encuentra a GestorNivel1.
 ## (El otro director, NivelControlador de juego/nivel.tscn, ya hace todo esto por su cuenta.)
 
 const TECLA_REPARAR: Key = KEY_R
-const LIMITE_LADOS := 3.25          # x que separa la lavadora (izquierda) del tendedero (derecha)
 
 var sogas: SistemaSogas
 var loro: Loro
@@ -24,10 +24,8 @@ var estaciones: EstacionesRopa
 var gestor: Node                    # GestorNivel1 (Isabella); solo se lee y se le descuenta el oro de reparaciones
 var hud: Node
 
-var _equipo: Node
 var _municion: Node
 var _punto_mano: Node3D
-var _ultima_velocidad := Vector3.ZERO
 var _prendas_antes := -1
 var _secas_antes := 0
 var _r_antes := false
@@ -47,7 +45,6 @@ func _ready() -> void:
 	estaciones = raiz.find_child("EstacionesRopa", true, false) as EstacionesRopa
 	gestor = raiz.find_child("GestorNivel1", true, false)
 	hud = raiz.find_child("Hud", true, false)
-	_equipo = raiz.find_child("EquipmentManager", true, false)
 	_municion = raiz.find_child("MunicionManager", true, false)
 	var pirata := raiz.find_child("CharacterBody3D2", true, false)
 	if pirata == null:
@@ -65,6 +62,8 @@ func _ready() -> void:
 	sogas.soga_en_peligro.connect(_on_soga_en_peligro)
 	sogas.soga_rota.connect(_on_soga_rota)
 	sogas.reparacion_cobrada.connect(_on_reparacion_cobrada)
+	sogas.reparacion_sin_fondos.connect(_on_reparacion_sin_fondos)
+	sogas.puede_pagar = func(costo: int) -> bool: return _oro() >= costo
 	sogas.nivel_perdido.connect(_on_nivel_perdido)
 	sogas.cargar(EstadoJuego.sogas)                 # las sogas vienen del día anterior
 	if sogas.sistema_sol:
@@ -115,11 +114,9 @@ func _on_mano_cambio(secas: int) -> void:
 	_secas_antes = secas
 
 
-## La resortera de Isabella avisa el tiro (disparo_soltado) y la munición descuenta la prenda: solo cuenta
-## el tiro si de verdad se gastó una prenda. La prenda entra sola a la lavadora/tendedero al chocar.
+## Cada prenda que sale de la munición de Isabella cuenta como un tiro: solo importa que se gastó una prenda.
+## (La prenda entra sola a la lavadora/tendedero al chocar; aquí solo se desgasta una soga al azar.)
 func _conectar_resortera() -> void:
-	if _equipo != null and _equipo.has_signal("disparo_soltado"):
-		_equipo.disparo_soltado.connect(func(velocidad: Vector3, _tipo: int) -> void: _ultima_velocidad = velocidad)
 	if _municion != null and _municion.has_signal("cantidad_prendas_cambiada"):
 		_prendas_antes = int(_municion.get("cantidad_prendas"))
 		_municion.cantidad_prendas_cambiada.connect(_on_prendas_cambiaron)
@@ -129,21 +126,7 @@ func _on_prendas_cambiaron(cantidad: int) -> void:
 	var gasto := cantidad < _prendas_antes
 	_prendas_antes = cantidad
 	if gasto:
-		_contar_tiro.call_deferred()                # deja que EquipmentManager termine de avisar el tiro
-
-
-## Calcula dónde cae el tiro y desgasta la soga de esa plataforma (izquierda = lavadora, derecha = tendedero).
-func _contar_tiro() -> void:
-	var origen := _punto_mano.global_position if _punto_mano else Vector3.ZERO
-	var x := x_de_caida(origen, _ultima_velocidad)
-	sogas.registrar_lanzamiento("izquierda" if x < LIMITE_LADOS else "derecha", x)
-
-
-## x donde cae una prenda lanzada desde `origen` con `velocidad` (tiro parabólico, suelo en y = 0).
-static func x_de_caida(origen: Vector3, velocidad: Vector3) -> float:
-	var g := 9.8
-	var t := (velocidad.y + sqrt(velocidad.y * velocidad.y + 2.0 * g * maxf(origen.y, 0.0))) / g
-	return origen.x + velocidad.x * t
+		sogas.registrar_lanzamiento()
 
 
 # ---------------------------------------------------------------- Reparación (R)
@@ -192,6 +175,16 @@ func _on_soga_rota(p: String, _i: int) -> void:
 	_avisar("¡Se rompió una soga de %s! Repararla cuesta %d monedas" % [_nombre(p), SistemaSogas.COSTO_REPARACION], "peligro")
 
 
+## Oro del día que lleva el gestor (si no hay gestor, no se limita la reparación).
+func _oro() -> int:
+	return int(gestor.get("_oro_actual")) if gestor != null else 999999
+
+
+## Quiso reparar una soga rota sin tener las monedas.
+func _on_reparacion_sin_fondos(costo: int) -> void:
+	_avisar("No tienes monedas para reparar la soga rota (cuesta %d, tienes %d)" % [costo, _oro()], "peligro")
+
+
 ## Reparar una soga YA ROTA cuesta oro: se descuenta del oro del día que lleva el gestor.
 func _on_reparacion_cobrada(costo: int) -> void:
 	if gestor != null:
@@ -210,6 +203,6 @@ func _on_nivel_perdido() -> void:
 	await get_tree().create_timer(2.0).timeout      # deja ver el sol apagarse
 	EstadoJuego.nivel_actual = 1
 	EstadoJuego.terminar_nivel(1, int(gestor.get("_oro_actual")), int(gestor.get("_clientes_atendidos")), GestorNivel1.TOTAL_CLIENTES, true)
-	EstadoJuego.sogas = sogas.datos()
+	EstadoJuego.reiniciar_sogas()                   # nivel perdido por sogas: se renuevan para volver a intentar
 	EstadoJuego.guardar()
 	Navegador.ir_a(self, Navegador.RESULTADO)
