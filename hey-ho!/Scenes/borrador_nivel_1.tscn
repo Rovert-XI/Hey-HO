@@ -47,14 +47,14 @@ shader_parameter/WATER_COL = Color(0.04, 0.38, 0.88, 1)
 shader_parameter/WATER2_COL = Color(0.04, 0.35, 0.78, 1)
 shader_parameter/FOAM_COL = Color(0.8125, 0.9609, 0.9648, 1)
 shader_parameter/distortion_speed = 2.0
-shader_parameter/tile = Vector2(50, 50)
+shader_parameter/tile = Vector2(25, 25)
 shader_parameter/height = 2.0
 shader_parameter/wave_size = Vector2(2, 2)
-shader_parameter/wave_speed = 1.5
+shader_parameter/wave_speed = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_6o0kk"]
 material = SubResource("ShaderMaterial_6o0kk")
-size = Vector2(500, 500)
+size = Vector2(50, 50)
 subdivide_width = 64
 subdivide_depth = 64
 
