@@ -1,0 +1,199 @@
+[gd_scene format=3 uid="uid://c2o7t118nfdbk"]
+
+[ext_resource type="Theme" uid="uid://bhj7noge3nsmk" path="res://tema/heyho_tema.tres" id="1_tema"]
+[ext_resource type="Script" uid="uid://bxk8t846132ll" path="res://scripts/hud_inventario_prendas.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://bdftpllionq27" path="res://Assets/Items_Objetos/Camisa_sucia.jpg" id="3_sucia"]
+[ext_resource type="Texture2D" uid="uid://bggndnkmd5tx2" path="res://Assets/Items_Objetos/Camisa_limpia__1_-removebg-preview.png" id="5_seca"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.1, 0.16, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.79607844, 0.8862745, 0.99607843, 0.38)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
+
+[node name="HudInventarioPrendas" type="CanvasLayer" unique_id=1728616650]
+layer = 11
+script = ExtResource("2_script")
+
+[node name="Raiz" type="Control" parent="." unique_id=1564919733]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_tema")
+
+[node name="PanelInventarioPrendas" type="PanelContainer" parent="Raiz" unique_id=2131632051]
+custom_minimum_size = Vector2(210, 66)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -84.0
+offset_right = 225.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"PanelHUD"
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="FilaInventarioPrendas" type="HBoxContainer" parent="Raiz/PanelInventarioPrendas" unique_id=1094546189]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="PanelSucia" type="PanelContainer" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas" unique_id=1471415831]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+tooltip_text = "Ropa sucia: se lanza a la lavadora"
+mouse_filter = 2
+theme_type_variation = &"PanelSlot"
+
+[node name="ContenidoSucia" type="Control" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSucia" unique_id=464551542]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSucia/ContenidoSucia" unique_id=1580933613]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = ExtResource("3_sucia")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CantidadSucia" type="Label" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSucia/ContenidoSucia" unique_id=713482866]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelPeque"
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PanelLavada" type="PanelContainer" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas" unique_id=1967248442]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+tooltip_text = "Ropa lavada: se lanza al tendedero"
+mouse_filter = 2
+theme_type_variation = &"PanelSlot"
+
+[node name="ContenidoLavada" type="Control" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelLavada" unique_id=1998894308]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelLavada/ContenidoLavada" unique_id=1329302293]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = ExtResource("5_seca")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CantidadLavada" type="Label" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelLavada/ContenidoLavada" unique_id=318338719]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelPeque"
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PanelSeca" type="PanelContainer" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas" unique_id=711675050]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+tooltip_text = "Ropa seca: se lanza a la plataforma de despacho"
+mouse_filter = 2
+theme_type_variation = &"PanelSlot"
+
+[node name="ContenidoSeca" type="Control" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSeca" unique_id=1226541663]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSeca/ContenidoSeca" unique_id=2005491202]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
+texture = ExtResource("5_seca")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CantidadSeca" type="Label" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSeca/ContenidoSeca" unique_id=1197530263]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
+theme_type_variation = &"LabelPeque"
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
