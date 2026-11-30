@@ -84,7 +84,6 @@ func _inicializar_interfaz() -> void:
 	_hud.pausa_solicitada.connect(_abrir_pausa)
 	if _equipo != null:
 		_equipo.item_cambiado.connect(_al_cambiar_item)
-		_equipo.tension_cambiada.connect(_hud.set_carga)
 		_equipo.piedras_cambiadas.connect(_hud.set_piedras)
 		_al_cambiar_item(_equipo.item_actual)
 		_hud.set_piedras(_equipo.piedras_disponibles)
