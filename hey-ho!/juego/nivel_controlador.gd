@@ -123,7 +123,6 @@ func _ready() -> void:
 	_crear_zonas()
 	_mostrar_controles()
 	hud.iniciar_nivel(_n)
-	hud.conectar_sogas(sogas)
 	hud.conectar_loro(loro)
 	if _equipo and _equipo.has_signal("tension_cambiada"):
 		_equipo.tension_cambiada.connect(hud.set_carga)
@@ -142,20 +141,7 @@ func _ready() -> void:
 
 
 ## Cada fotograma: baja el reloj, avanza los pedidos, lee E/caña/R, resalta la zona y revisa si el nivel terminó.
-func _process(delta: float) -> void:
-	if _terminado or get_tree().paused:
-		return
-	_tiempo -= delta
-	hud.set_tiempo(_tiempo)
-	_avanzar_pedidos(delta)
-	_leer_entrega()
-	_actualizar_zonas()
-	_leer_reparacion(delta)
-	_sincronizar_hud()
-	if _tiempo <= 0.0:
-		terminar(false)
-	elif _creados >= int(_datos.clientes) and _pedidos.is_empty():
-		terminar(false)                   # ya pasaron todos los clientes
+		  # ya pasaron todos los clientes
 
 
 func _input(event: InputEvent) -> void:
@@ -356,29 +342,12 @@ func terminar(perdido_por_sogas: bool, forzar_paso := false) -> void:
 
 # ---------------------------------------------------------------- Pedidos (clientes)
 ## Hace llegar clientes cada cierto tiempo y gasta la paciencia de los que esperan.
-func _avanzar_pedidos(delta: float) -> void:
-	if _creados < int(_datos.clientes):
-		_hasta_proximo -= delta
-		if _hasta_proximo <= 0.0:
-			_nuevo_pedido()
-			_hasta_proximo = float(_datos.llegada)
-	for id: int in _pedidos.keys():
-		_pedidos[id] -= delta
-		hud.actualizar_pedido(id, _pedidos[id])
-		if _pedidos[id] <= 0.0:            # se acabó la paciencia: el cliente se va sin pagar
-			_pedidos.erase(id)
-			hud.quitar_pedido(id, false)
-			hud.mostrar_pago(0)
+
 
 
 ## Llega un cliente: aparece en el HUD. Las prendas sucias las entrega el canasto de clientes de Isabella
 ## (se recogen con P y entran a la cola de munición), así no se duplican.
-func _nuevo_pedido() -> void:
-	var id := _siguiente_id
-	_siguiente_id += 1
-	_creados += 1
-	_pedidos[id] = paciencia
-	hud.agregar_pedido(id, "Barco %d" % id, paciencia, prendas_por_pedido)
+
 
 
 # ---------------------------------------------------------------- Lavadora y tendedero

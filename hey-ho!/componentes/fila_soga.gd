@@ -16,12 +16,7 @@ var _resistencia: Array[float] = [100.0, 100.0]
 var _inestable := false
 
 
-func configurar(clave_plataforma: String, titulo: String) -> void:
-	clave = clave_plataforma
-	nombre.text = titulo
-	poner_resistencia(0, 100.0)
-	poner_resistencia(1, 100.0)
-	poner_reparacion(0.0)
+
 
 
 func poner_resistencia(indice: int, valor: float) -> void:

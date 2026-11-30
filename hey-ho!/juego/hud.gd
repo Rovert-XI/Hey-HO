@@ -49,7 +49,6 @@ var _oro_actual := 0
 var _oro_minimo := 0
 var _oro_maximo := 90
 var _tiempo_inactividad := 0.0
-var _carga_mostrada := false
 var _en_reposo := false
 var _tween_reposo: Tween
 var _tween_aviso: Tween
@@ -142,7 +141,7 @@ func conectar_loro(loro: Loro) -> void:
 
 func set_tiempo(segundos: float) -> void:
 	_tiempo.text = EstadoJuego.formato_tiempo(segundos)
-	_tiempo.add_theme_color_override("font_color", Color("#f3d9a1") if segundos > 15.0 else Color("#ff6b5e"))
+	_tiempo.add_theme_color_override("font_color", Color("#f5d992") if segundos > 15.0 else Color("#ff6b5e"))
 
 
 func set_oro(cantidad: int) -> void:
@@ -156,22 +155,18 @@ func set_barcos(atendidos: int, total: int) -> void:
 
 
 func set_piedras(cantidad: int) -> void:
-	_extra_piedra.text = "x%d" % maxi(cantidad, 0)
+	_extra_piedra.text = str(maxi(cantidad, 0))
 
 
 func set_carga(fraccion: float) -> void:
 	var carga := clampf(fraccion, 0.0, 1.0)
 	_relleno.anchor_right = carga
 	_franja.visible = carga > 0.0
-	_panel_carga.visible = carga > 0.0 or _carga_mostrada
+	_panel_carga.hide()
 
 
-func mostrar_carga(visible: bool) -> void:
-	_carga_mostrada = visible
-	if not visible:
-		set_carga(0.0)
-	else:
-		_panel_carga.show()
+func mostrar_carga(_visible: bool) -> void:
+	_panel_carga.hide()
 
 
 func poner_soga(plataforma: String, indice: int, resistencia: float) -> void:
@@ -206,9 +201,25 @@ func alerta_borde(segundos: float) -> void:
 
 func equipar(item: String) -> void:
 	_item_actual = item
-	_slot_resortera.modulate = Color("#ffe4a3") if item == "resortera" else Color.WHITE
-	_slot_piedra.modulate = Color("#ffe4a3") if item == "piedra" else Color.WHITE
-	_slot_cana.modulate = Color("#ffe4a3") if item == "cana" else Color.WHITE
+	_estilizar_slot(_slot_resortera, item == "resortera")
+	_estilizar_slot(_slot_piedra, item == "piedra")
+	_estilizar_slot(_slot_cana, item == "cana")
+
+
+func _estilizar_slot(slot: Control, activo: bool) -> void:
+	var estilo := UITema.caja(
+		Color(UITema.NOCHE, 0.66),
+		Color(UITema.CREMA, 0.9) if activo else Color(UITema.CELESTE, 0.32),
+		1,
+		14,
+		4,
+		4
+	)
+	estilo.shadow_color = Color(0, 0, 0, 0.3) if activo else Color(0, 0, 0, 0)
+	estilo.shadow_size = 3 if activo else 0
+	estilo.shadow_offset = Vector2(0, 1)
+	slot.add_theme_stylebox_override("panel", estilo)
+	slot.modulate = Color.WHITE
 
 
 func agregar_pedido(id: int, titulo: String, paciencia: float, prendas: int) -> void:

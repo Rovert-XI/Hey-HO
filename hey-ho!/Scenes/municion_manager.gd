@@ -17,6 +17,7 @@ var _conteos := {
 }
 
 var _hud: HudInventarioPrendas = null
+var _estado_objetivo_hud: int = -1
 
 # Propiedad calculada para mantener compatibilidad con scripts o UI que lean cantidad_prendas.
 var cantidad_prendas: int:
@@ -52,14 +53,31 @@ func _inicializar_hud() -> void:
 		_hud.name = "HudInventarioPrendas"
 		raiz.add_child(_hud)
 
-	if not _hud.tipo_seleccionado_cambiado.is_connected(_on_hud_tipo_seleccionado):
-		_hud.tipo_seleccionado_cambiado.connect(_on_hud_tipo_seleccionado)
-
 	_sincronizar_hud()
 
 
 func tiene_prendas() -> bool:
-	return _conteos.get(estado_seleccionado, 0) > 0
+	return cantidad_prendas > 0
+
+
+func establecer_estado_objetivo(estado: int) -> void:
+	if estado != -1 and not _conteos.has(estado):
+		push_warning("MunicionManager: estado de destino no valido: %d." % estado)
+		return
+	_estado_objetivo_hud = estado
+	_sincronizar_hud()
+
+
+func consumir_prenda_estado(estado: int) -> bool:
+	if not _conteos.has(estado):
+		push_warning("MunicionManager: no se puede consumir el estado %d." % estado)
+		return false
+	if _conteos[estado] <= 0:
+		return false
+	_conteos[estado] -= 1
+	_notificar_cambio()
+	print("Lanzada: ", PrendaProyectil.EstadoPrenda.keys()[estado], " | Restante -> ", _obtener_resumen_texto())
+	return true
 
 
 func obtener_cantidad_por_estado(estado: PrendaProyectil.EstadoPrenda) -> int:
@@ -139,7 +157,7 @@ func _sincronizar_hud() -> void:
 			_conteos[PrendaProyectil.EstadoPrenda.SUCIA],
 			_conteos[PrendaProyectil.EstadoPrenda.LAVADA],
 			_conteos[PrendaProyectil.EstadoPrenda.SECA],
-			estado_seleccionado
+			_estado_objetivo_hud
 		)
 
 
