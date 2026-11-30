@@ -8,7 +8,7 @@ const CARGA_MAX := 1.0
 signal pausa_solicitada
 
 @export var mostrar_lista_pedidos := true
-@export var mostrar_boton_pausa := false
+@export var mostrar_boton_pausa := true
 
 const PLATAFORMAS := {
 	"lavadora": "Lavadora",
@@ -27,13 +27,8 @@ const PLATAFORMAS := {
 @onready var _texto_minimo: Label = %TextoMinimo
 @onready var _tiempo: Label = %Tiempo
 @onready var _dia: Label = %Dia
-@onready var _barra_reparacion: ProgressBar = %BarraReparacion
-@onready var _texto_reparacion: Label = %TextoReparacion
 @onready var _barcos: Label = %Barcos
 @onready var _boton_pausa: Button = %BotonPausa
-@onready var _panel_carga: PanelContainer = $Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga
-@onready var _franja: ColorRect = %Franja
-@onready var _relleno: ColorRect = %Relleno
 @onready var _aviso: Label = %AvisoTexto
 @onready var _flotantes: Control = %Flotantes
 @onready var _borde_alerta: Panel = %BordeAlerta
@@ -58,7 +53,6 @@ var _item_actual := ""
 func _ready() -> void:
 	_aviso.modulate.a = 0.0
 	_borde_alerta.hide()
-	_franja.visible = false
 	set_piedras(3)
 	_actualizar_pistas()
 	_boton_pausa.pressed.connect(func() -> void: pausa_solicitada.emit())
@@ -87,26 +81,17 @@ func iniciar_nivel(numero: int) -> void:
 	var datos := EstadoJuego.datos_nivel(numero)
 	_dia.text = "Día %d" % numero
 	_configurar_oro(int(datos.oro_max), int(datos.minimo))
-	_barra_reparacion.show()
-	_texto_reparacion.show()
-	_barra_reparacion.max_value = EstadoJuego.COSTO_REPARACION
-	_barra_reparacion.value = EstadoJuego.oro_total
-	_texto_reparacion.text = "Barco %d / %d" % [EstadoJuego.oro_total, EstadoJuego.COSTO_REPARACION]
 	_barcos.hide()
 	set_barcos(0, int(datos.clientes))
 	set_oro(0)
 	set_tiempo(float(datos.duracion))
 	equipar("resortera")
-	mostrar_carga(false)
-	set_carga(0.0)
 	_actualizar_pistas()
 
 
 func configurar_jornada(duracion: float, total_barcos: int, oro_maximo: int, oro_minimo: int) -> void:
 	_dia.text = "Día 1"
 	_configurar_oro(oro_maximo, oro_minimo)
-	_barra_reparacion.hide()
-	_texto_reparacion.hide()
 	_barcos.show()
 	set_barcos(0, total_barcos)
 	set_oro(0)
@@ -138,20 +123,6 @@ func set_barcos(atendidos: int, total: int) -> void:
 func set_piedras(cantidad: int) -> void:
 	_extra_piedra.text = "x%d" % maxi(cantidad, 0)
 
-
-func set_carga(fraccion: float) -> void:
-	var carga := clampf(fraccion, 0.0, 1.0)
-	_relleno.anchor_right = carga
-	_franja.visible = carga > 0.0
-	_panel_carga.visible = carga > 0.0 or _carga_mostrada
-
-
-func mostrar_carga(mostrar: bool) -> void:
-	_carga_mostrada = mostrar
-	if not mostrar:
-		set_carga(0.0)
-	else:
-		_panel_carga.show()
 
 
 func alerta_borde(segundos: float) -> void:

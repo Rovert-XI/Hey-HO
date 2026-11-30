@@ -3,25 +3,26 @@
 [ext_resource type="Theme" uid="uid://bhj7noge3nsmk" path="res://tema/heyho_tema.tres" id="2_h8aq7"]
 [ext_resource type="Script" uid="uid://d1df3nus1n8lr" path="res://juego/hud.gd" id="3_compacto"]
 [ext_resource type="Texture2D" uid="uid://b6dop6exhix6f" path="res://Assets/estrella.png" id="3_ydu1q"]
-[ext_resource type="Texture2D" uid="uid://dl0sopwxj0j5n" path="res://Assets/Cuadros_Inventario/BttnResortera/normal.png" id="4_resortera"]
-[ext_resource type="Texture2D" uid="uid://bx6u2tluttwhb" path="res://Assets/Cuadros_Inventario/BttnPiedra/normal.png" id="5_piedra"]
-[ext_resource type="Texture2D" uid="uid://cd2li2ndmfr0r" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/normal.png" id="6_cana"]
+[ext_resource type="Texture2D" uid="uid://bview7lymgb3e" path="res://Assets/tirachinas.png" id="4_ydu1q"]
+[ext_resource type="Texture2D" uid="uid://bi3arprgjjy1s" path="res://Assets/piedra.png" id="5_fi1rn"]
+[ext_resource type="Texture2D" uid="uid://cvxuukj6kydse" path="res://Assets/cana-de-pescar.png" id="6_wvtgw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 8.0
-content_margin_top = 5.0
-content_margin_right = 8.0
-content_margin_bottom = 5.0
-bg_color = Color(0.06, 0.1, 0.16, 0.8)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.42, 0.2, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.11, 0.17, 0.25, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.62, 0.68, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 6
 shadow_color = Color(0, 0, 0, 0.25)
 shadow_size = 3
 shadow_offset = Vector2(0, 2)
@@ -86,10 +87,17 @@ mouse_filter = 2
 
 [node name="BotonPausa" type="Button" parent="Raiz/Superior/FilaSuperior" unique_id=2035053462]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(2, 2)
 layout_mode = 2
 tooltip_text = "Pausa (Esc)"
 theme_override_font_sizes/font_size = 14
+
+[node name="Label" type="Label" parent="Raiz/Superior/FilaSuperior/BotonPausa" unique_id=176944552]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 11.0
+offset_right = 57.0
+offset_bottom = 42.0
 text = "||"
 
 [node name="PanelOro" type="PanelContainer" parent="Raiz/Superior/FilaSuperior" unique_id=952389861]
@@ -160,19 +168,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="PanelTiempo" type="PanelContainer" parent="Raiz/Superior/FilaSuperior" unique_id=968559120]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PanelHUD"
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="Tiempo" type="Label" parent="Raiz/Superior/FilaSuperior/PanelTiempo" unique_id=1664118235]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"LabelTiempo"
-theme_override_font_sizes/font_size = 20
-text = "2:00"
-
 [node name="EspacioDer" type="Control" parent="Raiz/Superior/FilaSuperior" unique_id=320009010]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -196,29 +191,27 @@ theme_type_variation = &"LabelSubtitulo"
 theme_override_font_sizes/font_size = 14
 text = "Día 1"
 
-[node name="BarraReparacion" type="ProgressBar" parent="Raiz/Superior/FilaSuperior/PanelDia/ColumnaDia" unique_id=764740122]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 8)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"BarraCrema"
-max_value = 300.0
-show_percentage = false
-
-[node name="TextoReparacion" type="Label" parent="Raiz/Superior/FilaSuperior/PanelDia/ColumnaDia" unique_id=1057763870]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 10
-text = "Barco 0 / 300"
-
 [node name="Barcos" type="Label" parent="Raiz/Superior/FilaSuperior/PanelDia/ColumnaDia" unique_id=2035053464]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 theme_type_variation = &"LabelPeque"
 theme_override_font_sizes/font_size = 10
 text = "Barcos: 0 / 3"
+
+[node name="PanelTiempo" type="PanelContainer" parent="Raiz/Superior" unique_id=968559120]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"PanelHUD"
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Tiempo" type="Label" parent="Raiz/Superior/PanelTiempo" unique_id=1664118235]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelTiempo"
+theme_override_font_sizes/font_size = 20
+text = "2:00"
 
 [node name="Inferior" type="MarginContainer" parent="Raiz" unique_id=1887638492]
 unique_name_in_owner = true
@@ -237,187 +230,199 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="ContenedorCarga" type="CenterContainer" parent="Raiz/Inferior/ColumnaInferior" unique_id=1842551685]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-
-[node name="PanelCarga" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/ContenedorCarga" unique_id=916197481]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PanelHUD"
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="BarraCarga" type="Control" parent="Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga" unique_id=742170081]
-custom_minimum_size = Vector2(200, 10)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="FondoCarga" type="ColorRect" parent="Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga/BarraCarga" unique_id=703978085]
-layout_mode = 0
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.050980393, 0.105882354, 0.16470589, 1)
-
-[node name="Franja" type="ColorRect" parent="Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga/BarraCarga" unique_id=217849388]
-unique_name_in_owner = true
-layout_mode = 0
-anchor_left = 0.5833
-anchor_right = 0.8333
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.29803923, 0.6862745, 0.3137255, 1)
-
-[node name="Relleno" type="ColorRect" parent="Raiz/Inferior/ColumnaInferior/ContenedorCarga/PanelCarga/BarraCarga" unique_id=1705964535]
-unique_name_in_owner = true
-layout_mode = 0
-anchor_top = 0.25
-anchor_bottom = 0.75
-mouse_filter = 2
-color = Color(0.79607844, 0.8862745, 0.99607843, 1)
-
 [node name="CentroInventario" type="CenterContainer" parent="Raiz/Inferior/ColumnaInferior" unique_id=279070233]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PanelInventario" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario" unique_id=1873582656]
+[node name="FilaInventario" type="HBoxContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario" unique_id=1455574767]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PanelHUD"
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_constants/separation = 4
 
-[node name="FilaInventario" type="HBoxContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario" unique_id=1455574767]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="SlotResortera" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario" unique_id=696207015]
+[node name="SlotResortera" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario" unique_id=696207015]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"PanelSlot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="ColumnaResortera" type="VBoxContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotResortera" unique_id=1133647577]
+[node name="ColumnaResortera" type="Control" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotResortera" unique_id=1133647577]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="IconoResortera" type="TextureRect" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=194738115]
-custom_minimum_size = Vector2(42, 42)
-layout_mode = 2
+[node name="IconoResortera" type="TextureRect" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=194738115]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -22.0
+offset_top = -22.0
+offset_right = 22.0
 mouse_filter = 2
-texture = ExtResource("4_resortera")
+texture = ExtResource("4_ydu1q")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NombreResortera" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=350776220]
-layout_mode = 2
-theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 9
+[node name="NombreResortera" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=350776220]
+visible = false
+layout_mode = 0
 text = "Resortera"
-horizontal_alignment = 1
 
-[node name="TeclaResortera" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=1076340344 groups=["pista_tecla"]]
-layout_mode = 2
+[node name="TeclaResortera" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=1076340344 groups=["pista_tecla"]]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = -2.0
+offset_bottom = -2.0
 theme_type_variation = &"LabelTecla"
-theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
 text = "1"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ExtraResortera" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=330156635]
-layout_mode = 2
-theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 9
+[node name="ExtraResortera" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotResortera/ColumnaResortera" unique_id=330156635]
+visible = false
+layout_mode = 0
 text = "mantén y suelta"
-horizontal_alignment = 1
 
-[node name="SlotPiedra" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario" unique_id=1177538627]
+[node name="SlotPiedra" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario" unique_id=1177538627]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"PanelSlot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="ColumnaPiedra" type="VBoxContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotPiedra" unique_id=753847325]
+[node name="ColumnaPiedra" type="Control" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotPiedra" unique_id=753847325]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="IconoPiedra" type="TextureRect" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=194738116]
-custom_minimum_size = Vector2(42, 42)
-layout_mode = 2
+[node name="IconoPiedra" type="TextureRect" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=194738116]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -22.0
+offset_top = -22.0
+offset_right = 22.0
+offset_bottom = 22.0
 mouse_filter = 2
-texture = ExtResource("5_piedra")
+texture = ExtResource("5_fi1rn")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NombrePiedra" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=1949905188]
-layout_mode = 2
-theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 9
+[node name="NombrePiedra" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=1949905188]
+visible = false
+layout_mode = 0
 text = "Piedra"
-horizontal_alignment = 1
 
-[node name="TeclaPiedra" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=1583602666 groups=["pista_tecla"]]
-layout_mode = 2
+[node name="TeclaPiedra" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=1583602666 groups=["pista_tecla"]]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = -2.0
+offset_bottom = -2.0
 theme_type_variation = &"LabelTecla"
-theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
 text = "2"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ExtraPiedra" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=1552847679]
+[node name="ExtraPiedra" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotPiedra/ColumnaPiedra" unique_id=1552847679]
 unique_name_in_owner = true
-layout_mode = 2
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = 18.0
 theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 9
-text = "x3"
-horizontal_alignment = 1
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "3"
+horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="SlotCana" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario" unique_id=718227488]
+[node name="SlotCana" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario" unique_id=718227488]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"PanelSlot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="ColumnaCana" type="VBoxContainer" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotCana" unique_id=802021650]
+[node name="ColumnaCana" type="Control" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotCana" unique_id=802021650]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
 
-[node name="IconoCana" type="TextureRect" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=194738117]
-custom_minimum_size = Vector2(42, 42)
-layout_mode = 2
+[node name="IconoCana" type="TextureRect" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=194738117]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -22.0
+offset_top = -26.0
+offset_right = 21.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("6_cana")
+texture = ExtResource("6_wvtgw")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 4
 
-[node name="NombreCana" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=319913438]
-layout_mode = 2
-theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 9
+[node name="NombreCana" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=319913438]
+visible = false
+layout_mode = 0
 text = "Caña"
-horizontal_alignment = 1
 
-[node name="TeclaCana" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=1431811870 groups=["pista_tecla"]]
-layout_mode = 2
+[node name="TeclaCana" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=1431811870 groups=["pista_tecla"]]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -16.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_type_variation = &"LabelTecla"
-theme_override_font_sizes/font_size = 14
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
 text = "3"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ExtraCana" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/PanelInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=794060369]
-layout_mode = 2
-theme_type_variation = &"LabelPeque"
-theme_override_font_sizes/font_size = 9
+[node name="ExtraCana" type="Label" parent="Raiz/Inferior/ColumnaInferior/CentroInventario/FilaInventario/SlotCana/ColumnaCana" unique_id=794060369]
+visible = false
+layout_mode = 0
 text = "clic: lanzar / recoger"
-horizontal_alignment = 1
 
 [node name="PistaPausa" type="Label" parent="Raiz" unique_id=1402991685]
 unique_name_in_owner = true
@@ -460,8 +465,11 @@ mouse_filter = 2
 
 [node name="BordeAlerta" type="Panel" parent="Raiz" unique_id=1964254512]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_rvuhm")
