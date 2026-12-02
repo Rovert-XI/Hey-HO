@@ -170,6 +170,11 @@ func _recoger_de_lavadora(nodo_tocado: Node) -> bool:
 		_estaciones._avisar_mano()
 		return true
 
+	# Si se identificó QUÉ lavadora se tocó, solo se recoge esa: si está vacía o aún lavando no se toca la otra.
+	if slot_especifico != -1:
+		return false
+
+	# Solo si no se pudo saber cuál lavadora fue, se recoge la primera prenda lista.
 	if _estaciones.hay_para_jalar("lavadora"):
 		var ok := _estaciones.jalar("lavadora", _estaciones.HOLD_JALAR + 0.1)
 		_estaciones.soltar_jalar()
