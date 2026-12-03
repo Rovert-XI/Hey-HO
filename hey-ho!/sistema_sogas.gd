@@ -101,6 +101,7 @@ var rotas := {
 	"tendedero": [false, false],
 	"despacho": [false, false],
 }
+var avisos := {}                           # "plataforma+indice" -> cartel 3D "R" sobre la soga en peligro o rota
 var barras_reparacion := {}                # plataforma -> barrita 3D que se llena mientras se repara
 var _indice_reparando := {"lavadora": -1, "tendedero": -1, "despacho": -1}   # soga que se está reparando
 var perdido := false
@@ -366,6 +367,19 @@ func _crear_visuales() -> void:
 			m.rotation.y = -atan2(hasta.z - desde.z, hasta.x - desde.x)   # la gira hacia la dirección de la soga
 			add_child(m)
 			visuales[p + str(i)] = m
+			# Cartel flotante que siempre mira a la cámara y se ve a través de los objetos.
+			var cartel := Label3D.new()
+			cartel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			cartel.no_depth_test = true
+			cartel.fixed_size = true
+			cartel.pixel_size = 0.0011
+			cartel.font_size = 40
+			cartel.outline_size = 14
+			cartel.outline_modulate = Color.BLACK
+			cartel.position = m.position + Vector3(0.0, 0.75, 0.0)
+			cartel.visible = false
+			add_child(cartel)
+			avisos[p + str(i)] = cartel
 			_pintar(p, i)
 		# Barrita que se llena mientras se repara; se coloca sobre la soga que se está reparando.
 		var barra := MeshInstance3D.new()
@@ -404,8 +418,28 @@ func _pintar(p: String, i: int) -> void:
 	var m: MeshInstance3D = visuales[p + str(i)]
 	var mat := m.material_override as StandardMaterial3D
 	m.visible = not rotas[p][i]            # la soga rota desaparece
+	m.scale = Vector3.ONE
 	mat.albedo_color = color_por_desgaste(r)
 	mat.emission_enabled = false
+	_actualizar_aviso(p, i)
+
+
+## Cartel sobre la soga: cuenta atrás de 10 s mientras se puede reparar gratis, y el costo cuando ya se rompió.
+func _actualizar_aviso(p: String, i: int) -> void:
+	var cartel := avisos.get(p + str(i)) as Label3D
+	if cartel == null:
+		return
+	var restante: float = tiempo_rotura[p][i]
+	if rotas[p][i]:
+		cartel.visible = true
+		cartel.text = "¡ROTA!\nR: %d monedas" % COSTO_REPARACION
+		cartel.modulate = Color("#FFB020")
+	elif restante >= 0.0:
+		cartel.visible = true
+		cartel.text = "¡R! %d s" % ceili(restante)
+		cartel.modulate = ROJO_VIVO if fmod(Time.get_ticks_msec() / 1000.0 * 4.0, 1.0) < 0.5 else Color.WHITE
+	else:
+		cartel.visible = false
 
 
 ## Parpadeo de las sogas críticas: cada vez más rápido a medida que se acaba el tiempo.
@@ -419,6 +453,10 @@ func _parpadear(p: String, i: int) -> void:
 	mat.albedo_color = ROJO_VIVO if encendida else ROJO_OSCURO
 	mat.emission_enabled = encendida
 	mat.emission = ROJO_VIVO
+	mat.emission_energy_multiplier = 3.0
+	# La barra late: engorda cuando está encendida para que se note de lejos.
+	m.scale = Vector3(1.0, 2.2, 2.2) if encendida else Vector3.ONE
+	_actualizar_aviso(p, i)
 
 
 func _process(delta: float) -> void:
