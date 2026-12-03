@@ -36,6 +36,9 @@ const RES_REPARADA := 50.0
 const T_ROTURA := 10.0
 ## Lo que cuesta reparar una soga YA ROTA (si se repara antes de romperse, no cuesta nada).
 const COSTO_REPARACION := 15
+## Resistencia con la que llega al siguiente nivel una soga que al terminar estaba en cuenta regresiva (a 0 pero sin
+## romperse todavía): no llega rota, llega buena pero con la vida mínima.
+const RES_AL_PASAR_NIVEL := 10.0
 const MADERA := Color("#8B5A2B")
 const ROJO := Color("#D63A3A")
 const ROJO_VIVO := Color("#FF2A2A")      # fase clara del parpadeo
@@ -204,8 +207,15 @@ func hay_soga_cerca(x: float, alcance := ALCANCE_REPARACION) -> bool:
 
 
 ## Copia de las resistencias, para guardarlas entre niveles (por ejemplo en EstadoJuego.sogas).
+## Una soga que se rompió sigue en 0 (llega rota). Pero una que al terminar el nivel solo estaba en cuenta regresiva
+## (en 0 sin romperse) se guarda con RES_AL_PASAR_NIVEL: llega buena, con la vida mínima.
 func datos() -> Dictionary:
-	return sogas.duplicate(true)
+	var copia := sogas.duplicate(true)
+	for p: String in copia.keys():
+		for i in 2:
+			if copia[p][i] <= 0.0 and not rotas[p][i]:
+				copia[p][i] = RES_AL_PASAR_NIVEL
+	return copia
 
 
 # ------------------------------------------------------------------ Desgaste
