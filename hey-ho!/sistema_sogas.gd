@@ -36,12 +36,18 @@ const RES_REPARADA := 50.0
 const T_ROTURA := 10.0
 ## Lo que cuesta reparar una soga YA ROTA (si se repara antes de romperse, no cuesta nada).
 const COSTO_REPARACION := 15
+## Resistencia con la que llega al siguiente nivel una soga que al terminar estaba en cuenta regresiva (a 0 pero sin
+## romperse todavía): no llega rota, llega buena pero con la vida mínima.
+const RES_AL_PASAR_NIVEL := 10.0
 const MADERA := Color("#8B5A2B")
 const ROJO := Color("#D63A3A")
 const ROJO_VIVO := Color("#FF2A2A")      # fase clara del parpadeo
 const ROJO_OSCURO := Color("#4A0D0D")    # fase oscura del parpadeo
 ## A cuántos metros (en x) de la soga tiene que estar la mano del pirata para poder repararla.
 const ALCANCE_REPARACION := 1.0
+## Las sogas del despacho cuelgan del borde izquierdo de la plataforma central, así que con 1 m el pirata tenía que
+## pararse casi en el vacío. Con este alcance mayor puede repararlas desde bien adentro de la plataforma.
+const ALCANCE_DESPACHO := 2.0
 
 # Por plataforma y para cada una de sus 2 sogas:
 #   ext   = los dos extremos de cada soga EN COORDENADAS DEL MUNDO [desde, hasta]: del borde de la plataforma al
@@ -63,6 +69,14 @@ const SOGAS := {
 		"ext": [[Vector3(-0.02, 0.07, -0.6), Vector3(1.46, 0.07, 0.48)],
 				[Vector3(-0.02, 0.07, 3.17), Vector3(1.46, 0.07, 1.39)]],
 		"x": [0.72, 0.72], "ancla": [0.4, 1.35]},
+}
+
+## Dónde va el cartel de cada soga, SOBRE la propia soga (medido con tools/t_verifica.gd para que no tape ninguna plataforma):
+## [t, dy, escala] = punto de la soga (0 = un extremo, 1 = el otro), desplazamiento vertical y tamaño relativo del texto.
+const CARTELES := {
+	"lavadora0": [0.5, -0.3, 1.0], "lavadora1": [0.5, -0.3, 1.0],
+	"tendedero0": [0.5, -0.3, 1.0], "tendedero1": [0.35, -0.3, 0.8],
+	"despacho0": [0.55, -0.35, 0.8], "despacho1": [0.75, -0.7, 1.0],
 }
 
 @export var sistema_sol: SistemaSol
@@ -169,7 +183,7 @@ func soga_cercana(x: float, alcance := ALCANCE_REPARACION) -> Dictionary:
 	for p: String in SOGAS.keys():
 		var xs: Array = SOGAS[p]["x"]
 		for i in 2:
-			if absf(x - float(xs[i])) > alcance:
+			if absf(x - float(xs[i])) > _alcance_de(p, alcance):
 				continue
 			var r: float = sogas[p][i]
 			if r < peor:
@@ -178,18 +192,30 @@ func soga_cercana(x: float, alcance := ALCANCE_REPARACION) -> Dictionary:
 	return mejor
 
 
+## Alcance de reparación de una plataforma: el del despacho es mayor (ver ALCANCE_DESPACHO).
+func _alcance_de(p: String, alcance: float) -> float:
+	return maxf(alcance, ALCANCE_DESPACHO) if p == "despacho" else alcance
+
+
 ## ¿Hay alguna soga (sana o dañada) al alcance de esa x?
 func hay_soga_cerca(x: float, alcance := ALCANCE_REPARACION) -> bool:
 	for p: String in SOGAS.keys():
 		for xs: float in SOGAS[p]["x"]:
-			if absf(x - xs) <= alcance:
+			if absf(x - xs) <= _alcance_de(p, alcance):
 				return true
 	return false
 
 
 ## Copia de las resistencias, para guardarlas entre niveles (por ejemplo en EstadoJuego.sogas).
+## Una soga que se rompió sigue en 0 (llega rota). Pero una que al terminar el nivel solo estaba en cuenta regresiva
+## (en 0 sin romperse) se guarda con RES_AL_PASAR_NIVEL: llega buena, con la vida mínima.
 func datos() -> Dictionary:
-	return sogas.duplicate(true)
+	var copia := sogas.duplicate(true)
+	for p: String in copia.keys():
+		for i in 2:
+			if copia[p][i] <= 0.0 and not rotas[p][i]:
+				copia[p][i] = RES_AL_PASAR_NIVEL
+	return copia
 
 
 # ------------------------------------------------------------------ Desgaste
@@ -372,11 +398,13 @@ func _crear_visuales() -> void:
 			cartel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			cartel.no_depth_test = true
 			cartel.fixed_size = true
-			cartel.pixel_size = 0.0011
-			cartel.font_size = 40
-			cartel.outline_size = 14
+			cartel.font_size = 56
+			cartel.outline_size = 22
 			cartel.outline_modulate = Color.BLACK
-			cartel.position = m.position + Vector3(0.0, 0.75, 0.0)
+			# El cartel va sobre su propia soga (no sobre las plataformas); posición y tamaño: ver CARTELES.
+			var cfg: Array = CARTELES[p + str(i)]
+			cartel.position = m.position + (hasta - desde) * (float(cfg[0]) - 0.5) + Vector3(0.0, float(cfg[1]), 0.0)
+			cartel.pixel_size = 0.0014 * float(cfg[2])
 			cartel.visible = false
 			add_child(cartel)
 			avisos[p + str(i)] = cartel
@@ -432,7 +460,7 @@ func _actualizar_aviso(p: String, i: int) -> void:
 	var restante: float = tiempo_rotura[p][i]
 	if rotas[p][i]:
 		cartel.visible = true
-		cartel.text = "¡ROTA!\nR: %d monedas" % COSTO_REPARACION
+		cartel.text = "¡ROTA! %d" % COSTO_REPARACION       # corto, para que quepa en el hueco de la soga sin pisar a los vecinos
 		cartel.modulate = Color("#FFB020")
 	elif restante >= 0.0:
 		cartel.visible = true
