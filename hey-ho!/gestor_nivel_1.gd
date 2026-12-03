@@ -4,6 +4,7 @@ extends Node
 const PRIMER_BARCO_SEG := 3.0
 const PRENDAS_POR_CLIENTE := 2
 const ORO_POR_PEDIDO := 30
+const POSICIONES_MUELLE := 3
 const ESCENA_PAUSA: PackedScene = preload("res://juego/pausa.tscn")
 
 @export var duracion_nivel := 150.0
@@ -35,6 +36,7 @@ var _nivel_terminado: bool = false
 var _secas_previas: int = 0
 var _barcos_activos: Array[BarcoCliente] = []
 var _puntos_muelle: Array[Vector3] = []
+var _muelles_ocupados: Dictionary = {}
 
 var _hud: HudHeyHo
 var _menu_pausa: MenuPausa
@@ -181,12 +183,12 @@ func _resolver_escena_recolectable(raiz: Node) -> void:
 func _calcular_puntos_muelle(raiz: Node) -> void:
 	_puntos_muelle.clear()
 
-	for i in range(1, _total_clientes + 1):
+	for i in range(1, POSICIONES_MUELLE + 1):
 		var marcador := raiz.find_child("MuelleBarco" + str(i), true, false) as Node3D
 		if marcador != null:
 			_puntos_muelle.append(marcador.global_position)
 
-	if _puntos_muelle.size() == _total_clientes:
+	if _puntos_muelle.size() == POSICIONES_MUELLE:
 		return
 
 	_puntos_muelle.clear()
@@ -198,7 +200,7 @@ func _calcular_puntos_muelle(raiz: Node) -> void:
 			_despacho.global_position.z
 		)
 
-	for i in _total_clientes:
+	for i in range(POSICIONES_MUELLE):
 		var offset_z := (float(i) - 1.0) * separacion_z_barcos
 		_puntos_muelle.append(Vector3(base.x, base.y, base.z + offset_z))
 
@@ -212,7 +214,7 @@ func _process(delta: float) -> void:
 
 	if _barcos_generados < _total_clientes:
 		var momento_llegada: float = PRIMER_BARCO_SEG + float(_barcos_generados) * intervalo_barcos
-		if _tiempo_transcurrido >= momento_llegada:
+		if _tiempo_transcurrido >= momento_llegada and _buscar_muelle_libre() >= 0:
 			_generar_barco_cliente(_barcos_generados + 1)
 
 	_actualizar_hud()
@@ -290,9 +292,10 @@ func _al_cambiar_item(item: int) -> void:
 
 
 func _generar_barco_cliente(numero: int) -> void:
-	_barcos_generados += 1
+	var indice := _buscar_muelle_libre()
+	if indice < 0:
+		return
 
-	var indice: int = clampi(numero - 1, 0, _puntos_muelle.size() - 1)
 	var pos_muelle: Vector3 = _puntos_muelle[indice]
 	var pos_inicio: Vector3 = pos_muelle + Vector3(-7.5, 0.0, 0.0)
 	var pos_salida: Vector3 = pos_muelle + Vector3(-8.5, 0.0, 0.0)
@@ -306,10 +309,24 @@ func _generar_barco_cliente(numero: int) -> void:
 	barco.pedido_aceptado.connect(_on_barco_pedido_aceptado)
 	barco.pedido_completado.connect(_on_barco_pedido_completado)
 	barco.pedido_perdido.connect(_on_barco_pedido_perdido)
+	barco.tree_exited.connect(_liberar_muelle.bind(indice), CONNECT_ONE_SHOT)
 
 	get_tree().current_scene.add_child(barco)
+	_barcos_generados += 1
 	_barcos_activos.append(barco)
-	_mostrar_aviso("Llegó el Barco #" + str(numero) + ". Haz clic en él para recibir sus 2 prendas.")
+	_muelles_ocupados[indice] = true
+	_mostrar_aviso("Llego el Barco #" + str(numero) + ". Haz clic en el para recibir sus 2 prendas.")
+
+
+func _buscar_muelle_libre() -> int:
+	for indice in _puntos_muelle.size():
+		if not _muelles_ocupados.has(indice):
+			return indice
+	return -1
+
+
+func _liberar_muelle(indice: int) -> void:
+	_muelles_ocupados.erase(indice)
 
 
 func _on_barco_pedido_aceptado(barco: BarcoCliente, cantidad: int) -> void:
@@ -411,7 +428,7 @@ func _finalizar_nivel() -> void:
 
 func _actualizar_hud() -> void:
 	_hud.set_tiempo(_tiempo_restante)
-	_hud.set_oro(_oro_actual)
+	_hud.set_oro(_oro_actual, EstadoJuego.oro_total + _oro_actual)
 	_hud.set_barcos(_clientes_atendidos, _total_clientes)
 
 
