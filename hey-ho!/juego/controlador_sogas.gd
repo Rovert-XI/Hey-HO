@@ -292,17 +292,30 @@ func _on_soga_rota(p: String, _i: int) -> void:
 	_avisar("¡Se rompió una soga de %s! Repararla cuesta %d monedas" % [_nombre(p), SistemaSogas.COSTO_REPARACION], "peligro")
 ## Oro del día que lleva el gestor (si no hay gestor, no se limita la reparación).
 func _oro() -> int:
-	return int(gestor.get("_oro_actual")) if gestor != null else 999999
-## Quiso reparar una soga rota sin tener las monedas.
+	if gestor == null:
+		return 999999
+	return maxi(0, EstadoJuego.oro_total) + maxi(0, int(gestor.get("_oro_actual")))
+
+
 func _on_reparacion_sin_fondos(costo: int) -> void:
 	_avisar("No tienes monedas para reparar la soga rota (cuesta %d, tienes %d)" % [costo, _oro()], "peligro")
-## Reparar una soga YA ROTA cuesta oro: se descuenta del oro del día que lleva el gestor.
+
+
 func _on_reparacion_cobrada(costo: int) -> void:
-	if gestor != null:
-		gestor.set("_oro_actual", maxi(0, int(gestor.get("_oro_actual")) - costo))
-	_avisar("Reparación: -%d monedas" % costo)
-## Una plataforma se quedó sin sus dos sogas: se pierde el nivel. Se cierra el nivel del gestor para que
-## no termine dos veces y se manda el resultado marcando "perdido por sogas".
+	if gestor == null:
+		return
+	var ahorro := maxi(0, EstadoJuego.oro_total)
+	var gasto_ahorrado := mini(ahorro, costo)
+	EstadoJuego.oro_total = ahorro - gasto_ahorrado
+	var gasto_actual := costo - gasto_ahorrado
+	if gasto_actual > 0:
+		gestor.set("_oro_actual", maxi(0, int(gestor.get("_oro_actual")) - gasto_actual))
+	EstadoJuego.guardar()
+	if gestor.has_method("_actualizar_hud"):
+		gestor.call("_actualizar_hud")
+	_avisar("Reparacion: -%d monedas" % costo)
+
+
 func _on_nivel_perdido() -> void:
 	if gestor == null or bool(gestor.get("_nivel_terminado")):
 		return

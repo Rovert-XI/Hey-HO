@@ -140,9 +140,10 @@ func set_tiempo(segundos: float) -> void:
 	_tiempo.add_theme_color_override("font_color", Color("#f5d992") if segundos > 15.0 else Color("#ff6b5e"))
 
 
-func set_oro(cantidad: int) -> void:
+func set_oro(cantidad: int, oro_disponible: int = -1) -> void:
 	_oro_actual = maxi(cantidad, 0)
-	_oro.text = "Oro: %d / %d" % [_oro_actual, _oro_maximo]
+	var total := _oro_actual if oro_disponible < 0 else maxi(oro_disponible, 0)
+	_oro.text = "Oro total: %d" % total
 	_barra_oro.value = _oro_actual
 
 
