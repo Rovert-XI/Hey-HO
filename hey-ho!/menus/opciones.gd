@@ -9,6 +9,9 @@ extends Control
 @onready var boton_volver: Button = %BotonVolver
 
 var _confirmando := false
+@export var devolver_a_pausa := false
+
+signal volver_a_pausa
 
 
 func _ready() -> void:
@@ -69,6 +72,13 @@ func _cancelar_confirmacion() -> void:
 	boton_borrar.text = "BORRAR PROGRESO"
 
 
+func enfocar_primera_opcion() -> void:
+	slider_volumen.grab_focus()
+
+
 func _volver() -> void:
 	EstadoJuego.guardar()
-	Navegador.ir_a(self, Navegador.MENU)
+	if devolver_a_pausa:
+		volver_a_pausa.emit()
+	else:
+		Navegador.ir_a(self, Navegador.MENU)

@@ -79,8 +79,11 @@ func _configurar_botones(paso: bool, n: int) -> void:
 			boton_siguiente.visible = false
 			detalles.text += "\nTe faltan %d oro para reparar el barco." % (EstadoJuego.COSTO_REPARACION - EstadoJuego.oro_total)
 	else:
-		boton_siguiente.text = "IR AL TALLER"
-		boton_siguiente.pressed.connect(func() -> void: Navegador.ir_a(self, Navegador.TIENDA))
+		boton_siguiente.text = "SIGUIENTE NIVEL"
+		boton_siguiente.pressed.connect(func() -> void:
+			EstadoJuego.nivel_actual = n + 1
+			Navegador.ir_a(self, EstadoJuego.RUTA_NIVEL)
+		)
 	if boton_siguiente.visible:
 		boton_siguiente.grab_focus()
 	else:

@@ -32,7 +32,7 @@ const UMBRAL_TIENDA := 75.0
 const PLATAFORMAS := ["lavadora", "tendedero", "despacho"]
 const NOMBRES_PLATAFORMA := {"lavadora": "Lavadora", "tendedero": "Tendedero", "despacho": "Despacho"}
 const CLIENTES := [3, 6, 9, 12, 15]
-const DURACION := [120, 180, 240, 300, 360]
+const DURACION := [150, 210, 270, 330, 390]
 
 static var nivel_actual := 1
 static var nivel_max_desbloqueado := 1

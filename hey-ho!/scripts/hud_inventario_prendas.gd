@@ -64,15 +64,15 @@ func _preparar_interfaz() -> void:
 			4
 		)
 		var estilo_activo := UITema.caja(
-			Color(UITema.NOCHE, 0.66),
-			Color(UITema.CREMA, 0.9),
-			1,
-			14,
+			Color(UITema.NOCHE, 0.78),
+			Color("#f5d992"),
+			3,
+			16,
 			4,
 			4
 		)
-		estilo_activo.shadow_color = Color(0, 0, 0, 0.3)
-		estilo_activo.shadow_size = 3
+		estilo_activo.shadow_color = Color("#f5d992", 0.42)
+		estilo_activo.shadow_size = 7
 		estilo_activo.shadow_offset = Vector2(0, 1)
 
 		_estilos_normal[estado] = estilo_normal

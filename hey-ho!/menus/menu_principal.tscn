@@ -2,7 +2,9 @@
 
 [ext_resource type="Theme" uid="uid://bhj7noge3nsmk" path="res://tema/heyho_tema.tres" id="1_hkbml"]
 [ext_resource type="Script" uid="uid://cm1f2foglg084" path="res://menus/menu_principal.gd" id="2_sfeh3"]
-[ext_resource type="Texture2D" uid="uid://0tvilt88xxu0" path="res://assets/fondo_hub.png" id="3_igs5g"]
+[ext_resource type="Texture2D" uid="uid://0tvilt88xxu0" path="res://Assets/fondo_hub.png" id="3_igs5g"]
+[ext_resource type="Script" uid="uid://bo5vg64l21nfm" path="res://juego/gestor_musica.gd" id="3_lqih5"]
+[ext_resource type="AudioStream" uid="uid://tlxpgo65d5ey" path="res://Assets/musica/ui_click.wav" id="4_few61"]
 
 [node name="MenuPrincipal" type="Control" unique_id=659243522]
 layout_mode = 3
@@ -76,6 +78,13 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"BotonPrimario"
 text = "JUGAR"
+
+[node name="GestorMusica" type="AudioStreamPlayer" parent="CanvasLayer/TextureRect/Margen/Columnas/Izquierda/BotonJugar" unique_id=1149563485]
+stream = ExtResource("4_few61")
+script = ExtResource("3_lqih5")
+iniciar_al_entrar = false
+repetir = false
+metadata/_custom_type_script = "uid://bo5vg64l21nfm"
 
 [node name="BotonNiveles" type="Button" parent="CanvasLayer/TextureRect/Margen/Columnas/Izquierda" unique_id=1623994628]
 unique_name_in_owner = true

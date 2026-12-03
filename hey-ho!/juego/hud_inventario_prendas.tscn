@@ -39,17 +39,17 @@ mouse_filter = 2
 theme = ExtResource("1_tema")
 
 [node name="PanelInventarioPrendas" type="PanelContainer" parent="Raiz" unique_id=2131632051]
-custom_minimum_size = Vector2(210, 66)
+custom_minimum_size = Vector2(240, 84)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 15.0
-offset_top = -84.0
-offset_right = 225.0
-offset_bottom = -10.0
+offset_left = 5.0
+offset_top = -105.0
+offset_right = 245.0
+offset_bottom = -17.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -64,7 +64,7 @@ theme_override_constants/separation = 4
 
 [node name="PanelSucia" type="PanelContainer" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas" unique_id=1471415831]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 58)
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 tooltip_text = "Ropa sucia: se lanza a la lavadora"
 mouse_filter = 2
@@ -75,16 +75,16 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSucia/ContenidoSucia" unique_id=1580933613]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(46, 46)
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -23.0
+offset_top = -23.0
+offset_right = 23.0
+offset_bottom = 23.0
 mouse_filter = 2
 texture = ExtResource("3_sucia")
 expand_mode = 1
@@ -109,7 +109,7 @@ vertical_alignment = 1
 
 [node name="PanelLavada" type="PanelContainer" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas" unique_id=1967248442]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 58)
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 tooltip_text = "Ropa lavada: se lanza al tendedero"
 mouse_filter = 2
@@ -120,16 +120,16 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelLavada/ContenidoLavada" unique_id=1329302293]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(46, 46)
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -23.0
+offset_top = -23.0
+offset_right = 23.0
+offset_bottom = 23.0
 mouse_filter = 2
 texture = ExtResource("5_seca")
 expand_mode = 1
@@ -154,7 +154,7 @@ vertical_alignment = 1
 
 [node name="PanelSeca" type="PanelContainer" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas" unique_id=711675050]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 58)
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 tooltip_text = "Ropa seca: se lanza a la plataforma de despacho"
 mouse_filter = 2
@@ -165,17 +165,19 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioPrendas/FilaInventarioPrendas/PanelSeca/ContenidoSeca" unique_id=2005491202]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(46, 46)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_left = -23.0
+offset_top = -23.0
+offset_right = 23.0
+offset_bottom = 23.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("5_seca")
 expand_mode = 1

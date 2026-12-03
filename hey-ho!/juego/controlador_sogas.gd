@@ -17,17 +17,15 @@ extends Node
 ##
 ## No hace falta ponerlo en la escena: SistemaSogas lo crea solo cuando encuentra a GestorNivel1.
 ## (El otro director, NivelControlador de juego/nivel.tscn, ya hace todo esto por su cuenta.)
-
 const TECLA_REPARAR: Key = KEY_R
 ## Segundos que dura la animación de caída antes de pasar a la pantalla de Resultado.
 const DURACION_CAIDA := 2.0
-
+const SONIDO_MUERTE: AudioStream = preload("res://Assets/musica/muerte_original.wav")
 var sogas: SistemaSogas
 var loro: Loro
 var estaciones: EstacionesRopa
 var gestor: Node                    # GestorNivel1 (Isabella); solo se lee y se le descuenta el oro de reparaciones
 var hud: Node
-
 var _municion: Node
 var _punto_mano: Node3D
 var _pirata: Node3D                 # el cuerpo del pirata (tiene gravedad: si sale de las plataformas, cae)
@@ -39,8 +37,6 @@ var _r_antes := false
 var _guardado := false
 var _ultimo_aviso := ""
 var _t_aviso := 0.0
-
-
 ## Arranque: busca las piezas en la escena activa y las conecta. Si falta alguna, ese tramo se omite.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -62,7 +58,6 @@ func _ready() -> void:
 		_punto_mano = pirata.find_child("PuntoMano", true, false) as Node3D
 	if sogas == null:
 		return
-
 	EstadoJuego.asegurar_carga()
 	sogas.modo_prueba = false                       # sin teclas de prueba: solo los controles reales
 	_conectar_sol(raiz)
@@ -77,8 +72,6 @@ func _ready() -> void:
 	sogas.cargar(EstadoJuego.sogas)                 # las sogas vienen del día anterior
 	if sogas.sistema_sol:
 		sogas.sistema_sol.poner_nivel(EstadoJuego.nivel_actual, false)
-
-
 ## Cada fotograma: lee R, vigila si el pirata cae y, cuando el gestor termina el nivel, guarda las sogas.
 func _process(delta: float) -> void:
 	if sogas == null:
@@ -89,8 +82,6 @@ func _process(delta: float) -> void:
 		_guardado = true
 		EstadoJuego.sogas = sogas.datos()           # lo que queda de las sogas viaja al taller
 		EstadoJuego.guardar()
-
-
 # ---------------------------------------------------------------- Caída al agua
 ## Pierde el nivel si el pirata cae al agua: su altura baja de la superficie del agua del mapa.
 ## (El pirata de Isabella tiene gravedad y choca con las plataformas: al salirse del borde cae.)
@@ -100,8 +91,6 @@ func _vigilar_caida() -> void:
 	var y_agua := _agua.global_position.y if _agua != null else -1.0
 	if _pirata.global_position.y < y_agua:
 		_on_pirata_cae()
-
-
 ## El pirata cayó al agua: se cierra el nivel del gestor (se detienen el reloj y los barcos), se avisa, se
 ## reproduce la animación de la caída y, cuando termina, se manda el resultado como nivel perdido.
 ## Las sogas conservan su estado (pasan al siguiente intento).
@@ -111,14 +100,36 @@ func _on_pirata_cae() -> void:
 	_guardado = true
 	sogas.soltar_reparacion()
 	_avisar("¡El pirata cayó al agua! Fin del día", "peligro")
+	_pausar_musica_y_reproducir_muerte()
 	_animar_caida()
 	await get_tree().create_timer(DURACION_CAIDA).timeout     # deja ver la animación
-	EstadoJuego.nivel_actual = 1
-	EstadoJuego.terminar_nivel(1, int(gestor.get("_oro_actual")), int(gestor.get("_clientes_atendidos")), GestorNivel1.TOTAL_CLIENTES, true)
+	var numero_nivel := EstadoJuego.nivel_actual
+	var datos_nivel := EstadoJuego.datos_nivel(numero_nivel)
+	EstadoJuego.terminar_nivel(
+		numero_nivel,
+		int(gestor.get("_oro_actual")),
+		int(gestor.get("_clientes_atendidos")),
+		int(datos_nivel.clientes),
+		true
+	)
 	EstadoJuego.ultimo["motivo"] = "agua"          # para que la pantalla de resultado pueda explicar por qué
 	EstadoJuego.sogas = sogas.datos()
 	EstadoJuego.guardar()
 	Navegador.ir_a(self, Navegador.RESULTADO)
+func _pausar_musica_y_reproducir_muerte() -> void:
+	var raiz := get_tree().current_scene
+	if raiz != null:
+		var musica := raiz.find_child("MusicaNivel", true, false) as AudioStreamPlayer
+		if musica != null:
+			musica.stream_paused = true
+	var reproductor := AudioStreamPlayer.new()
+	reproductor.name = "SonidoMuerte"
+	reproductor.process_mode = Node.PROCESS_MODE_ALWAYS
+	reproductor.stream = SONIDO_MUERTE
+	reproductor.bus = "Master"
+	add_child(reproductor)
+	reproductor.finished.connect(reproductor.queue_free)
+	reproductor.play()
 
 
 ## Animación de la caída, toda por código: salpicadura, onda en el agua, el pirata se hunde y gira, y la pantalla
@@ -127,10 +138,8 @@ func _animar_caida() -> void:
 	var raiz := get_tree().current_scene
 	var y_agua := _agua.global_position.y if _agua != null else -1.0
 	var punto := Vector3(_pirata.global_position.x, y_agua, _pirata.global_position.z)
-
 	_crear_salpicadura(raiz, punto)
 	_crear_onda(raiz, punto)
-
 	# El pirata deja de caer por física y se hunde girando mientras se encoge.
 	_pirata.set_physics_process(false)
 	var modelo := _pirata.find_child("ModeloPirataCuchito", true, false) as Node3D
@@ -139,10 +148,7 @@ func _animar_caida() -> void:
 	t.tween_property(_pirata, "global_position:y", y_agua - 1.2, 1.2).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
 	t.tween_property(cuerpo, "rotation:z", cuerpo.rotation.z + 2.2, 1.2)
 	t.tween_property(cuerpo, "scale", cuerpo.scale * 0.15, 1.2).set_delay(0.3)
-
 	_destello_rojo()
-
-
 ## Chorro de gotitas que salta del agua en el punto de la caída.
 func _crear_salpicadura(raiz: Node, punto: Vector3) -> void:
 	var gotas := CPUParticles3D.new()
@@ -167,8 +173,6 @@ func _crear_salpicadura(raiz: Node, punto: Vector3) -> void:
 	gotas.global_position = punto
 	gotas.emitting = true
 	get_tree().create_timer(2.0).timeout.connect(gotas.queue_free)
-
-
 ## Anillo blanco que se expande y se desvanece sobre el agua.
 func _crear_onda(raiz: Node, punto: Vector3) -> void:
 	var anillo := MeshInstance3D.new()
@@ -187,8 +191,6 @@ func _crear_onda(raiz: Node, punto: Vector3) -> void:
 	t.tween_property(anillo, "scale", Vector3(7.0, 1.0, 7.0), 1.4).set_ease(Tween.EASE_OUT)
 	t.tween_property(mat, "albedo_color:a", 0.0, 1.4)
 	t.chain().tween_callback(anillo.queue_free)
-
-
 ## La pantalla se tiñe de rojo y aparece "¡AYYY NOO!" en el centro.
 func _destello_rojo() -> void:
 	var capa := CanvasLayer.new()
@@ -214,8 +216,6 @@ func _destello_rojo() -> void:
 	var t := create_tween().set_parallel(true)
 	t.tween_property(velo, "color:a", 0.55, 1.2)
 	t.tween_property(texto, "modulate:a", 1.0, 0.5).set_delay(0.4)
-
-
 # ---------------------------------------------------------------- Conexiones
 ## Las sogas avisan al sol (peligro/derrota) y el sol mueve el cielo del fondo.
 func _conectar_sol(raiz: Node) -> void:
@@ -227,8 +227,6 @@ func _conectar_sol(raiz: Node) -> void:
 	var cielo := raiz.find_child("Cielo", true, false) as CieloAtardecer
 	if sol.cielo == null and cielo != null:
 		sol.cielo = cielo
-
-
 ## El loro solo roba ganchos con prenda colgada; entregar en el despacho desgasta sus sogas.
 ## (Isabella ya conecta tender/retirar/robar entre EstacionesRopa y el loro: aquí no se repite.)
 func _conectar_estaciones_y_loro() -> void:
@@ -240,30 +238,22 @@ func _conectar_estaciones_y_loro() -> void:
 			return g >= 0 and g < EstacionesRopa.GANCHOS and estaciones.tendedero[g] != null
 	_secas_antes = estaciones.secas
 	estaciones.mano_cambio.connect(_on_mano_cambio)
-
-
 ## Si las secas en la mano bajaron, se entregó un pedido: desgasta las sogas del despacho (una vez por entrega).
 func _on_mano_cambio(secas: int) -> void:
 	if secas < _secas_antes:
 		sogas.registrar_pedido()
 	_secas_antes = secas
-
-
 ## Cada prenda que sale de la munición de Isabella cuenta como un tiro: solo importa que se gastó una prenda.
 ## (La prenda entra sola a la lavadora/tendedero al chocar; aquí solo se desgasta una soga al azar.)
 func _conectar_resortera() -> void:
 	if _municion != null and _municion.has_signal("cantidad_prendas_cambiada"):
 		_prendas_antes = int(_municion.get("cantidad_prendas"))
 		_municion.cantidad_prendas_cambiada.connect(_on_prendas_cambiaron)
-
-
 func _on_prendas_cambiaron(cantidad: int) -> void:
 	var gasto := cantidad < _prendas_antes
 	_prendas_antes = cantidad
 	if gasto:
 		sogas.registrar_lanzamiento()
-
-
 # ---------------------------------------------------------------- Reparación (R)
 ## R mantenida: repara la soga que el pirata tiene al lado (a menos de ALCANCE_REPARACION en x).
 func _leer_reparacion(delta: float) -> void:
@@ -285,8 +275,6 @@ func _leer_reparacion(delta: float) -> void:
 	else:
 		sogas.soltar_reparacion()
 	_r_antes = r
-
-
 # ---------------------------------------------------------------- Avisos y consecuencias
 func _avisar(texto: String, tipo := "info") -> void:
 	var ahora := Time.get_ticks_msec() / 1000.0
@@ -296,37 +284,23 @@ func _avisar(texto: String, tipo := "info") -> void:
 	_t_aviso = ahora
 	if is_instance_valid(hud) and hud.has_method("mostrar_aviso"):
 		hud.mostrar_aviso(texto, tipo)
-
-
 func _nombre(p: String) -> String:
 	return p.capitalize()
-
-
 func _on_soga_en_peligro(p: String, _i: int) -> void:
 	_avisar("¡Soga de %s a punto de romperse! Repárala con R (%d s)" % [_nombre(p), int(SistemaSogas.T_ROTURA)], "peligro")
-
-
 func _on_soga_rota(p: String, _i: int) -> void:
 	_avisar("¡Se rompió una soga de %s! Repararla cuesta %d monedas" % [_nombre(p), SistemaSogas.COSTO_REPARACION], "peligro")
-
-
 ## Oro del día que lleva el gestor (si no hay gestor, no se limita la reparación).
 func _oro() -> int:
 	return int(gestor.get("_oro_actual")) if gestor != null else 999999
-
-
 ## Quiso reparar una soga rota sin tener las monedas.
 func _on_reparacion_sin_fondos(costo: int) -> void:
 	_avisar("No tienes monedas para reparar la soga rota (cuesta %d, tienes %d)" % [costo, _oro()], "peligro")
-
-
 ## Reparar una soga YA ROTA cuesta oro: se descuenta del oro del día que lleva el gestor.
 func _on_reparacion_cobrada(costo: int) -> void:
 	if gestor != null:
 		gestor.set("_oro_actual", maxi(0, int(gestor.get("_oro_actual")) - costo))
 	_avisar("Reparación: -%d monedas" % costo)
-
-
 ## Una plataforma se quedó sin sus dos sogas: se pierde el nivel. Se cierra el nivel del gestor para que
 ## no termine dos veces y se manda el resultado marcando "perdido por sogas".
 func _on_nivel_perdido() -> void:
@@ -336,8 +310,15 @@ func _on_nivel_perdido() -> void:
 	_guardado = true
 	_avisar("Fin del día: se soltó una plataforma", "peligro")
 	await get_tree().create_timer(2.0).timeout      # deja ver el sol apagarse
-	EstadoJuego.nivel_actual = 1
-	EstadoJuego.terminar_nivel(1, int(gestor.get("_oro_actual")), int(gestor.get("_clientes_atendidos")), GestorNivel1.TOTAL_CLIENTES, true)
+	var numero_nivel := EstadoJuego.nivel_actual
+	var datos_nivel := EstadoJuego.datos_nivel(numero_nivel)
+	EstadoJuego.terminar_nivel(
+		numero_nivel,
+		int(gestor.get("_oro_actual")),
+		int(gestor.get("_clientes_atendidos")),
+		int(datos_nivel.clientes),
+		true
+	)
 	EstadoJuego.reiniciar_sogas()                   # nivel perdido por sogas: se renuevan para volver a intentar
 	EstadoJuego.guardar()
 	Navegador.ir_a(self, Navegador.RESULTADO)
