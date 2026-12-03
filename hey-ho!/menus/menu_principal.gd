@@ -20,9 +20,14 @@ func _ready() -> void:
 	boton_niveles.pressed.connect(func() -> void: Navegador.ir_a(self, Navegador.NIVELES))
 	boton_opciones.pressed.connect(func() -> void: Navegador.ir_a(self, Navegador.OPCIONES))
 	boton_creditos.pressed.connect(func() -> void: Navegador.ir_a(self, Navegador.CREDITOS))
-	boton_salir.pressed.connect(func() -> void: Navegador.salir(self))
+	boton_salir.pressed.connect(_salir)
 	boton_jugar.grab_focus()
 	_entrada_animada()
+
+
+func _salir() -> void:
+	await get_tree().create_timer(0.12).timeout
+	Navegador.salir(self)
 
 
 func _jugar() -> void:

@@ -1,12 +1,9 @@
 class_name GestorNivel1
 extends Node
 
-const TOTAL_CLIENTES := 3
 const PRIMER_BARCO_SEG := 3.0
 const PRENDAS_POR_CLIENTE := 2
 const ORO_POR_PEDIDO := 30
-const ORO_MAXIMO := 90
-const ORO_MINIMO_APROBAR := 54
 const ESCENA_PAUSA: PackedScene = preload("res://juego/pausa.tscn")
 
 @export var duracion_nivel := 150.0
@@ -24,6 +21,10 @@ var _equipo: EquipmentManager
 var _jugador: Node3D
 var _loro: Node3D
 
+var _numero_nivel := 1
+var _total_clientes := 3
+var _oro_maximo := 90
+var _oro_minimo_aprobar := 54
 var _tiempo_restante: float = 150.0
 var _tiempo_transcurrido: float = 0.0
 var _barcos_generados: int = 0
@@ -45,6 +46,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("gestor_nivel")
 	EstadoJuego.asegurar_carga()
+	_numero_nivel = clampi(EstadoJuego.nivel_actual, 1, EstadoJuego.TOTAL_NIVELES)
+	var datos_nivel := EstadoJuego.datos_nivel(_numero_nivel)
+	_total_clientes = int(datos_nivel.clientes)
+	duracion_nivel = float(datos_nivel.duracion)
+	intervalo_barcos = float(datos_nivel.llegada)
+	_oro_maximo = int(datos_nivel.oro_max)
+	_oro_minimo_aprobar = int(datos_nivel.minimo)
 	_tiempo_restante = duracion_nivel
 
 	var raiz := get_tree().current_scene
@@ -80,7 +88,7 @@ func _ready() -> void:
 
 
 func _inicializar_interfaz() -> void:
-	_hud.configurar_jornada(duracion_nivel, TOTAL_CLIENTES, ORO_MAXIMO, ORO_MINIMO_APROBAR)
+	_hud.configurar_jornada(duracion_nivel, _total_clientes, _oro_maximo, _oro_minimo_aprobar, _numero_nivel)
 	_hud.pausa_solicitada.connect(_abrir_pausa)
 	if _equipo != null:
 		_equipo.item_cambiado.connect(_al_cambiar_item)
@@ -90,7 +98,7 @@ func _inicializar_interfaz() -> void:
 	_montar_menu_pausa(get_tree().current_scene)
 	_interfaz_lista = true
 	_actualizar_hud()
-	_mostrar_aviso("Atiende los 3 barcos antes de que termine el turno.")
+	_mostrar_aviso("Atiende los %d barcos antes de que termine el turno." % _total_clientes)
 
 
 func _conectar_loro_carlos(raiz: Node) -> void:
@@ -173,12 +181,12 @@ func _resolver_escena_recolectable(raiz: Node) -> void:
 func _calcular_puntos_muelle(raiz: Node) -> void:
 	_puntos_muelle.clear()
 
-	for i in range(1, TOTAL_CLIENTES + 1):
+	for i in range(1, _total_clientes + 1):
 		var marcador := raiz.find_child("MuelleBarco" + str(i), true, false) as Node3D
 		if marcador != null:
 			_puntos_muelle.append(marcador.global_position)
 
-	if _puntos_muelle.size() == TOTAL_CLIENTES:
+	if _puntos_muelle.size() == _total_clientes:
 		return
 
 	_puntos_muelle.clear()
@@ -190,7 +198,7 @@ func _calcular_puntos_muelle(raiz: Node) -> void:
 			_despacho.global_position.z
 		)
 
-	for i in TOTAL_CLIENTES:
+	for i in _total_clientes:
 		var offset_z := (float(i) - 1.0) * separacion_z_barcos
 		_puntos_muelle.append(Vector3(base.x, base.y, base.z + offset_z))
 
@@ -202,14 +210,14 @@ func _process(delta: float) -> void:
 	_tiempo_transcurrido += delta
 	_tiempo_restante = maxf(0.0, duracion_nivel - _tiempo_transcurrido)
 
-	if _barcos_generados < TOTAL_CLIENTES:
+	if _barcos_generados < _total_clientes:
 		var momento_llegada: float = PRIMER_BARCO_SEG + float(_barcos_generados) * intervalo_barcos
 		if _tiempo_transcurrido >= momento_llegada:
 			_generar_barco_cliente(_barcos_generados + 1)
 
 	_actualizar_hud()
 
-	if _tiempo_restante <= 0.0 or (_barcos_generados >= TOTAL_CLIENTES and _barcos_finalizados >= TOTAL_CLIENTES):
+	if _tiempo_restante <= 0.0 or (_barcos_generados >= _total_clientes and _barcos_finalizados >= _total_clientes):
 		_finalizar_nivel()
 
 
@@ -219,6 +227,8 @@ func _input(event: InputEvent) -> void:
 	if _nivel_terminado:
 		return
 
+	if _pausa_abierta and _menu_pausa.opciones_abiertas:
+		return
 	if _pausa_abierta:
 		_reanudar_desde_pausa()
 	else:
@@ -395,15 +405,14 @@ func _finalizar_nivel() -> void:
 	if _nivel_terminado:
 		return
 	_nivel_terminado = true
-	EstadoJuego.nivel_actual = 1
-	EstadoJuego.terminar_nivel(1, _oro_actual, _clientes_atendidos, TOTAL_CLIENTES)
+	EstadoJuego.terminar_nivel(_numero_nivel, _oro_actual, _clientes_atendidos, _total_clientes)
 	Navegador.ir_a(self, Navegador.RESULTADO)
 
 
 func _actualizar_hud() -> void:
 	_hud.set_tiempo(_tiempo_restante)
 	_hud.set_oro(_oro_actual)
-	_hud.set_barcos(_clientes_atendidos, TOTAL_CLIENTES)
+	_hud.set_barcos(_clientes_atendidos, _total_clientes)
 
 
 func _mostrar_aviso(texto: String) -> void:

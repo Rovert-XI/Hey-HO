@@ -100,8 +100,8 @@ func iniciar_nivel(numero: int) -> void:
 	_asegurar_filas_sogas()
 
 
-func configurar_jornada(duracion: float, total_barcos: int, oro_maximo: int, oro_minimo: int) -> void:
-	_dia.text = "Día 1"
+func configurar_jornada(duracion: float, total_barcos: int, oro_maximo: int, oro_minimo: int, nivel: int = 1) -> void:
+	_dia.text = "Día %d" % nivel
 	_configurar_oro(oro_maximo, oro_minimo)
 	_barra_reparacion.hide()
 	_texto_reparacion.hide()
@@ -199,18 +199,19 @@ func equipar(item: String) -> void:
 
 func _estilizar_slot(slot: Control, activo: bool) -> void:
 	var estilo := UITema.caja(
-		Color(UITema.NOCHE, 0.66),
-		Color(UITema.CREMA, 0.9) if activo else Color(UITema.CELESTE, 0.32),
-		1,
-		14,
+		Color(UITema.NOCHE, 0.78 if activo else 0.66),
+		Color("#f5d992") if activo else Color(UITema.CELESTE, 0.32),
+		3 if activo else 1,
+		16,
 		4,
 		4
 	)
-	estilo.shadow_color = Color(0, 0, 0, 0.3) if activo else Color(0, 0, 0, 0)
-	estilo.shadow_size = 3 if activo else 0
+	estilo.shadow_color = Color("#f5d992", 0.42) if activo else Color(0, 0, 0, 0)
+	estilo.shadow_size = 7 if activo else 0
 	estilo.shadow_offset = Vector2(0, 1)
 	slot.add_theme_stylebox_override("panel", estilo)
 	slot.modulate = Color.WHITE
+
 
 func actualizar_pedido(id: int, restante: float) -> void:
 	var barra := _pedidos.get(id) as BarraPaciencia

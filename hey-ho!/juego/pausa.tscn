@@ -43,6 +43,12 @@ layout_mode = 2
 theme_type_variation = &"BotonPrimario"
 text = "CONTINUAR"
 
+[node name="BotonOpciones" type="Button" parent="Centro/Panel/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 56)
+layout_mode = 2
+text = "OPCIONES"
+
 [node name="BotonReiniciar" type="Button" parent="Centro/Panel/Columna" unique_id=2037147299]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 56)
