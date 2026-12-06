@@ -214,7 +214,7 @@ func _actualizar_ui_burbuja() -> void:
 	elif estado == EstadoBarco.EN_PROCESO:
 		_boton_burbuja.disabled = true
 		_boton_burbuja.text = "Entregadas: " + str(prendas_entregadas) + "/" + str(prendas_requeridas)
-		_label_estado.text = "Lanza la ropa seca al muelle"
+		_label_estado.text = "Lanza la ropa a la zona de entrega"
 	if paciencia_restante <= 12.0:
 		var parpadeo: bool = int(floor(_tiempo_anim * 8.0)) % 2 == 0
 		var color_alerta: Color = COLOR_ROJO if parpadeo else Color(1.0, 0.78, 0.78, 1.0)
