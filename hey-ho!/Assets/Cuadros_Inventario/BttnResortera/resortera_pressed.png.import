@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6qhuqnlibm2t"
-path="res://.godot/imported/pressed.png-e667c4cf84e277d7f37aa218b25f28e1.ctex"
+uid="uid://cd6b4dswnq10m"
+path="res://.godot/imported/resortera_pressed.png-05a5d3c36022688a74afb1512dce1f28.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnResortera/pressed.png"
-dest_files=["res://.godot/imported/pressed.png-e667c4cf84e277d7f37aa218b25f28e1.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnResortera/resortera_pressed.png"
+dest_files=["res://.godot/imported/resortera_pressed.png-05a5d3c36022688a74afb1512dce1f28.ctex"]
 
 [params]
 

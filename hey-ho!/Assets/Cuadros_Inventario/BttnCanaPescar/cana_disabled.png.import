@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl0scddbcyc53"
-path="res://.godot/imported/pressed.png-bfef37abbab0541392465551a8b6e93f.ctex"
+uid="uid://d4nffisl13l5f"
+path="res://.godot/imported/cana_disabled.png-874a116cf297916342580e8dbb6cc0a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnCanaPescar/pressed.png"
-dest_files=["res://.godot/imported/pressed.png-bfef37abbab0541392465551a8b6e93f.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_disabled.png"
+dest_files=["res://.godot/imported/cana_disabled.png-874a116cf297916342580e8dbb6cc0a7.ctex"]
 
 [params]
 

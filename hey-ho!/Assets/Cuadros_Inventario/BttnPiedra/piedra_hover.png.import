@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://h4cmamudhlys"
-path="res://.godot/imported/hover.png-c5daeb09ebbff87073a320a53ff3fa13.ctex"
+uid="uid://4k34qar561r"
+path="res://.godot/imported/piedra_hover.png-e234e8ea33634bdc4f71f89677da4899.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnPiedra/hover.png"
-dest_files=["res://.godot/imported/hover.png-c5daeb09ebbff87073a320a53ff3fa13.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnPiedra/piedra_hover.png"
+dest_files=["res://.godot/imported/piedra_hover.png-e234e8ea33634bdc4f71f89677da4899.ctex"]
 
 [params]
 

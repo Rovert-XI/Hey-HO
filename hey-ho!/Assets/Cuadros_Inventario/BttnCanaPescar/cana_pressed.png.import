@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx6u2tluttwhb"
-path="res://.godot/imported/normal.png-59edd9dbac5e6a5d35cf22bf05522d14.ctex"
+uid="uid://bay8bdf5j1w67"
+path="res://.godot/imported/cana_pressed.png-1513e7e57bd0effc33e1329e56210f1e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnPiedra/normal.png"
-dest_files=["res://.godot/imported/normal.png-59edd9dbac5e6a5d35cf22bf05522d14.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_pressed.png"
+dest_files=["res://.godot/imported/cana_pressed.png-1513e7e57bd0effc33e1329e56210f1e.ctex"]
 
 [params]
 

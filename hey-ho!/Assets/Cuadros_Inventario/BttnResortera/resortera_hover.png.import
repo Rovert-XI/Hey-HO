@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://epuh67n36xgg"
-path="res://.godot/imported/focused.png-c999981792aa1a7bc139e0ea060416c8.ctex"
+uid="uid://dufktl48djyoa"
+path="res://.godot/imported/resortera_hover.png-4d2345c17152518599076b02df85b27d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnResortera/focused.png"
-dest_files=["res://.godot/imported/focused.png-c999981792aa1a7bc139e0ea060416c8.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnResortera/resortera_hover.png"
+dest_files=["res://.godot/imported/resortera_hover.png-4d2345c17152518599076b02df85b27d.ctex"]
 
 [params]
 

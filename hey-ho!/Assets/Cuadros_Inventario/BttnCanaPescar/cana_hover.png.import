@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpea26vy17jrj"
-path="res://.godot/imported/focused.png-48b1a0dd13a8591e5ba15fec4a3f0741.ctex"
+uid="uid://bkjo608xjphfk"
+path="res://.godot/imported/cana_hover.png-26ca9fc262689c05a049cbb4a6dcad52.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnCanaPescar/focused.png"
-dest_files=["res://.godot/imported/focused.png-48b1a0dd13a8591e5ba15fec4a3f0741.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_hover.png"
+dest_files=["res://.godot/imported/cana_hover.png-26ca9fc262689c05a049cbb4a6dcad52.ctex"]
 
 [params]
 

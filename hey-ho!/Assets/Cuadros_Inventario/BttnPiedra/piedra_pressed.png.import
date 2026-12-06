@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c32s02sutl5lg"
-path="res://.godot/imported/click_mask.png-c08e436c426296ab86b8e4da9c0df17d.ctex"
+uid="uid://b1raf421j85m6"
+path="res://.godot/imported/piedra_pressed.png-153b3cae12983c2785d7aff51b7b8632.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Cuadros_Inventario/BttnPiedra/click_mask.png"
-dest_files=["res://.godot/imported/click_mask.png-c08e436c426296ab86b8e4da9c0df17d.ctex"]
+source_file="res://Assets/Cuadros_Inventario/BttnPiedra/piedra_pressed.png"
+dest_files=["res://.godot/imported/piedra_pressed.png-153b3cae12983c2785d7aff51b7b8632.ctex"]
 
 [params]
 
