@@ -1,0 +1,259 @@
+[gd_scene format=3 uid="uid://brcnc58gck7vl"]
+
+[ext_resource type="Script" uid="uid://ck6dce6vt3b0j" path="res://scripts/hud_herramientas.gd" id="1_23dax"]
+[ext_resource type="Texture2D" uid="uid://clurehi8fsjxu" path="res://Assets/Cuadros_Inventario/BttnResortera/resortera_normal.png" id="2_qy62i"]
+[ext_resource type="Texture2D" uid="uid://cd6b4dswnq10m" path="res://Assets/Cuadros_Inventario/BttnResortera/resortera_pressed.png" id="3_att3c"]
+[ext_resource type="Texture2D" uid="uid://dufktl48djyoa" path="res://Assets/Cuadros_Inventario/BttnResortera/resortera_hover.png" id="4_nu5nn"]
+[ext_resource type="Texture2D" uid="uid://qtf7a2bt8y6t" path="res://Assets/Cuadros_Inventario/BttnResortera/resortera_disabled.png" id="5_drgy4"]
+[ext_resource type="Texture2D" uid="uid://fj3usp03mixc" path="res://Assets/Cuadros_Inventario/BttnPiedra/piedra_normal.png" id="6_4u8k6"]
+[ext_resource type="Texture2D" uid="uid://b1raf421j85m6" path="res://Assets/Cuadros_Inventario/BttnPiedra/piedra_pressed.png" id="7_4numi"]
+[ext_resource type="Texture2D" uid="uid://4k34qar561r" path="res://Assets/Cuadros_Inventario/BttnPiedra/piedra_hover.png" id="8_0cn1e"]
+[ext_resource type="Texture2D" uid="uid://dbjjedeucgow8" path="res://Assets/Cuadros_Inventario/BttnPiedra/piedra_disabled.png" id="9_nqosa"]
+[ext_resource type="Texture2D" uid="uid://rrvevackcijc" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_normal.png" id="10_xv7sx"]
+[ext_resource type="Texture2D" uid="uid://bay8bdf5j1w67" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_pressed.png" id="11_g8qcm"]
+[ext_resource type="Texture2D" uid="uid://bkjo608xjphfk" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_hover.png" id="12_2gby4"]
+[ext_resource type="Texture2D" uid="uid://d4nffisl13l5f" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/cana_disabled.png" id="13_bo8ny"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_23dax"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.050980393, 0.105882354, 0.16470589, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.79607844, 0.8862745, 0.99607843, 0.45)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x24lb"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.050980393, 0.105882354, 0.16470589, 0.85)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9607843, 0.8509804, 0.57254905, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+shadow_color = Color(0.9607843, 0.8509804, 0.57254905, 0.45)
+shadow_size = 7
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e7txi"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.050980393, 0.105882354, 0.16470589, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.79607844, 0.8862745, 0.99607843, 0.35)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0)
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qt7w3"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.050980393, 0.105882354, 0.16470589, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.79607844, 0.8862745, 0.99607843, 0.35)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0)
+shadow_offset = Vector2(0, 1)
+
+[node name="HudHerramientas" type="CanvasLayer" unique_id=1564411087]
+script = ExtResource("1_23dax")
+
+[node name="Raiz" type="Control" parent="." unique_id=1418859652]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelInventarioHerramientas" type="PanelContainer" parent="Raiz" unique_id=489755598]
+layout_mode = 0
+offset_left = 330.0
+offset_top = 558.0
+offset_right = 554.0
+offset_bottom = 638.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_23dax")
+
+[node name="FilaInventarioHerramientas" type="HBoxContainer" parent="Raiz/PanelInventarioHerramientas" unique_id=1493584486]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SlotResortera" type="PanelContainer" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas" unique_id=1908363609]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_x24lb")
+
+[node name="Lienzo" type="Control" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotResortera" unique_id=369521149]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Centrador" type="CenterContainer" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotResortera/Lienzo" unique_id=315580896]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotResortera/Lienzo/Centrador" unique_id=720256053]
+texture_filter = 1
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextureButton" type="TextureButton" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotResortera/Lienzo/Centrador" unique_id=370276357]
+layout_mode = 2
+texture_normal = ExtResource("2_qy62i")
+texture_pressed = ExtResource("3_att3c")
+texture_hover = ExtResource("4_nu5nn")
+texture_disabled = ExtResource("5_drgy4")
+
+[node name="Tecla" type="Label" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotResortera/Lienzo" unique_id=859389214]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = 5.0
+offset_bottom = 2.0
+theme_override_colors/font_color = Color(0.9607843, 0.8509804, 0.57254905, 1)
+theme_override_colors/font_outline_color = Color(0.0627451, 0.101960786, 0.16078432, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+text = "1"
+
+[node name="SlotPiedra" type="PanelContainer" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas" unique_id=685198391]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_e7txi")
+
+[node name="Lienzo" type="Control" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotPiedra" unique_id=2067571100]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Centrador" type="CenterContainer" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotPiedra/Lienzo" unique_id=713602486]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotPiedra/Lienzo/Centrador" unique_id=2042485108]
+texture_filter = 1
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ImagenBoton" type="TextureButton" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotPiedra/Lienzo/Centrador" unique_id=1427152423]
+layout_mode = 2
+texture_normal = ExtResource("6_4u8k6")
+texture_pressed = ExtResource("7_4numi")
+texture_hover = ExtResource("8_0cn1e")
+texture_disabled = ExtResource("9_nqosa")
+
+[node name="Tecla" type="Label" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotPiedra/Lienzo" unique_id=165635301]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = 5.0
+offset_bottom = 2.0
+theme_override_colors/font_color = Color(0.9607843, 0.8509804, 0.57254905, 1)
+theme_override_colors/font_outline_color = Color(0.0627451, 0.101960786, 0.16078432, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+text = "2"
+
+[node name="Contador" type="Label" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotPiedra/Lienzo" unique_id=2015423751]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -4.0
+offset_bottom = -1.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.0627451, 0.101960786, 0.16078432, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 22
+text = "∞"
+
+[node name="SlotCana" type="PanelContainer" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas" unique_id=1124093443]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qt7w3")
+
+[node name="Lienzo" type="Control" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotCana" unique_id=452042556]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Centrador" type="CenterContainer" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotCana/Lienzo" unique_id=541397480]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Icono" type="TextureRect" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotCana/Lienzo/Centrador" unique_id=1031478165]
+texture_filter = 1
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ImagenBoton" type="TextureButton" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotCana/Lienzo/Centrador" unique_id=718416876]
+layout_mode = 2
+texture_normal = ExtResource("10_xv7sx")
+texture_pressed = ExtResource("11_g8qcm")
+texture_hover = ExtResource("12_2gby4")
+texture_disabled = ExtResource("13_bo8ny")
+
+[node name="Tecla" type="Label" parent="Raiz/PanelInventarioHerramientas/FilaInventarioHerramientas/SlotCana/Lienzo" unique_id=1863780572]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 2.0
+offset_right = 5.0
+offset_bottom = 2.0
+theme_override_colors/font_color = Color(0.9607843, 0.8509804, 0.57254905, 1)
+theme_override_colors/font_outline_color = Color(0.0627451, 0.101960786, 0.16078432, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 14
+text = "3"
