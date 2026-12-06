@@ -301,10 +301,10 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.79607844, 0.8862745, 0.99607843, 0.45)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
 corner_detail = 12
 
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_b0yn7"]

@@ -5,6 +5,41 @@
 [ext_resource type="Texture2D" uid="uid://0tvilt88xxu0" path="res://assets/fondo_hub.png" id="3_dwsbk"]
 [ext_resource type="Texture2D" uid="uid://cmo6lqagi5i5x" path="res://assets/logo_rovert_xi.png" id="4_mulwv"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_credits"]
+bg_color = Color(0.035, 0.075, 0.13, 0.91)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.796, 0.886, 0.996, 0.5)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+content_margin_left = 26.0
+content_margin_top = 18.0
+content_margin_right = 26.0
+content_margin_bottom = 18.0
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 14
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_member"]
+bg_color = Color(0.08, 0.15, 0.23, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.796, 0.886, 0.996, 0.28)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+
 [node name="Creditos" type="Control" unique_id=235478006]
 layout_mode = 3
 anchors_preset = 15
@@ -34,10 +69,11 @@ anchor_bottom = 1.0
 [node name="Panel" type="PanelContainer" parent="Fondo/Centro" unique_id=214746036]
 custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_credits")
 
 [node name="Columna" type="VBoxContainer" parent="Fondo/Centro/Panel" unique_id=176455624]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
 [node name="PanelLogo" type="PanelContainer" parent="Fondo/Centro/Panel/Columna" unique_id=689270428]
 layout_mode = 2
@@ -45,7 +81,7 @@ size_flags_horizontal = 4
 theme_type_variation = &"PanelLogo"
 
 [node name="Logo" type="TextureRect" parent="Fondo/Centro/Panel/Columna/PanelLogo" unique_id=1652734417]
-custom_minimum_size = Vector2(250, 173)
+custom_minimum_size = Vector2(190, 122)
 layout_mode = 2
 texture = ExtResource("4_mulwv")
 expand_mode = 1
@@ -60,57 +96,106 @@ horizontal_alignment = 1
 
 [node name="Equipo" type="Label" parent="Fondo/Centro/Panel/Columna" unique_id=2133870060]
 layout_mode = 2
-theme_type_variation = &"LabelPeque"
-text = "Equipo Rovert XI · grupo 18B"
+theme_type_variation = &"LabelSubtitulo"
+theme_override_font_sizes/font_size = 19
+text = "EQUIPO ROVERT XI  -  GRUPO 18B"
 horizontal_alignment = 1
 
-[node name="Integrante1" type="VBoxContainer" parent="Fondo/Centro/Panel/Columna" unique_id=1203713226]
+[node name="Integrante1" type="PanelContainer" parent="Fondo/Centro/Panel/Columna" unique_id=1203713226]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_member")
+
+[node name="Contenido" type="HBoxContainer" parent="Fondo/Centro/Panel/Columna/Integrante1"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Iniciales" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante1/Contenido"]
+custom_minimum_size = Vector2(52, 48)
+layout_mode = 2
+theme_type_variation = &"LabelOro"
+theme_override_font_sizes/font_size = 25
+text = "IV"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Datos" type="VBoxContainer" parent="Fondo/Centro/Panel/Columna/Integrante1/Contenido"]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Nombre" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante1" unique_id=610127484]
+[node name="Nombre" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante1/Contenido/Datos" unique_id=610127484]
 layout_mode = 2
 theme_type_variation = &"LabelSubtitulo"
+theme_override_font_sizes/font_size = 21
 text = "Isabella Villarraga Ramírez"
-horizontal_alignment = 1
 
-[node name="Rol" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante1" unique_id=1390937471]
+[node name="Rol" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante1/Contenido/Datos" unique_id=1390937471]
 layout_mode = 2
 theme_type_variation = &"LabelPeque"
 text = "Género y referentes"
-horizontal_alignment = 1
 
-[node name="Integrante2" type="VBoxContainer" parent="Fondo/Centro/Panel/Columna" unique_id=258601809]
+[node name="Integrante2" type="PanelContainer" parent="Fondo/Centro/Panel/Columna" unique_id=258601809]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_member")
+
+[node name="Contenido" type="HBoxContainer" parent="Fondo/Centro/Panel/Columna/Integrante2"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Iniciales" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante2/Contenido"]
+custom_minimum_size = Vector2(52, 48)
+layout_mode = 2
+theme_type_variation = &"LabelOro"
+theme_override_font_sizes/font_size = 25
+text = "KB"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Datos" type="VBoxContainer" parent="Fondo/Centro/Panel/Columna/Integrante2/Contenido"]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Nombre" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante2" unique_id=1831168139]
+[node name="Nombre" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante2/Contenido/Datos" unique_id=1831168139]
 layout_mode = 2
 theme_type_variation = &"LabelSubtitulo"
+theme_override_font_sizes/font_size = 21
 text = "Kevin Steven Beltrán González"
-horizontal_alignment = 1
 
-[node name="Rol" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante2" unique_id=783583316]
+[node name="Rol" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante2/Contenido/Datos" unique_id=783583316]
 layout_mode = 2
 theme_type_variation = &"LabelPeque"
 text = "Narrativa y mundo"
-horizontal_alignment = 1
 
-[node name="Integrante3" type="VBoxContainer" parent="Fondo/Centro/Panel/Columna" unique_id=19426606]
+[node name="Integrante3" type="PanelContainer" parent="Fondo/Centro/Panel/Columna" unique_id=19426606]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_member")
+
+[node name="Contenido" type="HBoxContainer" parent="Fondo/Centro/Panel/Columna/Integrante3"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Iniciales" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante3/Contenido"]
+custom_minimum_size = Vector2(52, 48)
+layout_mode = 2
+theme_type_variation = &"LabelOro"
+theme_override_font_sizes/font_size = 25
+text = "CR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Datos" type="VBoxContainer" parent="Fondo/Centro/Panel/Columna/Integrante3/Contenido"]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="Nombre" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante3" unique_id=1037223697]
+[node name="Nombre" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante3/Contenido/Datos" unique_id=1037223697]
 layout_mode = 2
 theme_type_variation = &"LabelSubtitulo"
+theme_override_font_sizes/font_size = 21
 text = "Carlos Andrés Rojas Melo"
-horizontal_alignment = 1
 
-[node name="Rol" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante3" unique_id=1329176548]
+[node name="Rol" type="Label" parent="Fondo/Centro/Panel/Columna/Integrante3/Contenido/Datos" unique_id=1329176548]
 layout_mode = 2
 theme_type_variation = &"LabelPeque"
 text = "Mecánicas, ciclo e intención visual"
-horizontal_alignment = 1
 
 [node name="BotonVolver" type="Button" parent="Fondo/Centro/Panel/Columna" unique_id=1258786922]
 unique_name_in_owner = true
