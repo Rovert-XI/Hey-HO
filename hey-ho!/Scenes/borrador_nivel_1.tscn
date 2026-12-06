@@ -10,7 +10,6 @@
 [ext_resource type="Script" uid="uid://kfrry6paltoy" path="res://cielo_atardecer.gd" id="6_wnnrj"]
 [ext_resource type="Texture2D" uid="uid://dl0sopwxj0j5n" path="res://Assets/Cuadros_Inventario/BttnResortera/normal.png" id="7_satd5"]
 [ext_resource type="Script" uid="uid://c76h5yqqdv63k" path="res://Scenes/equipment_manager.gd" id="7_wwye2"]
-[ext_resource type="PackedScene" uid="uid://gg4j31gb3604" path="res://Scenes/resortera_item.tscn" id="8_p2u03"]
 [ext_resource type="Texture2D" uid="uid://6qhuqnlibm2t" path="res://Assets/Cuadros_Inventario/BttnResortera/pressed.png" id="8_vym6w"]
 [ext_resource type="Texture2D" uid="uid://uw7jgq28fo34" path="res://Assets/Cuadros_Inventario/BttnResortera/hover.png" id="9_satd5"]
 [ext_resource type="Texture2D" uid="uid://dfamo4a4ktf07" path="res://Assets/Cuadros_Inventario/BttnResortera/disabled.png" id="10_t6u4c"]
@@ -30,8 +29,6 @@
 [ext_resource type="Texture2D" uid="uid://cpea26vy17jrj" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/focused.png" id="18_vajee"]
 [ext_resource type="PackedScene" uid="uid://yvbhs74efvve" path="res://Scenes/prenda_proyectil.tscn" id="19_q6bmp"]
 [ext_resource type="PackedScene" uid="uid://crd2qpr8o6wwa" path="res://Scenes/canasto_clientes.tscn" id="20_y7ef4"]
-[ext_resource type="PackedScene" uid="uid://kndalb1fpdwd" path="res://Scenes/piedra_pirata.tscn" id="25_7f3xw"]
-[ext_resource type="PackedScene" uid="uid://b8cfe6dl1osm7" path="res://Scenes/caña_pescar.tscn" id="25_lyd35"]
 [ext_resource type="PackedScene" uid="uid://ba74thabpd3fs" path="res://Assets/Estaciones/lavadora.glb" id="30_opdkc"]
 [ext_resource type="PackedScene" uid="uid://bh1c7o2f6624c" path="res://Assets/Estaciones/tendedero.glb" id="32_pyv4c"]
 [ext_resource type="Script" uid="uid://dbvkwqy75b1nd" path="res://juego/estaciones_ropa.gd" id="33_yosrx"]
@@ -278,12 +275,6 @@ stretch_mode = 0
 
 [node name="EquipmentManager" type="Node" parent="." unique_id=217688207]
 script = ExtResource("7_wwye2")
-escena_resortera_3d = ExtResource("8_p2u03")
-escena_roca_3d = ExtResource("25_7f3xw")
-escena_cana_pescar_3d = ExtResource("25_lyd35")
-punto_mano_path = NodePath("../PlayerPirata/CharacterBody3D2/PuntoMano")
-trayectoria_path = NodePath("../PlayerPirata/CharacterBody3D2/PuntoMano/TrayectoriaResortera")
-municion_manager_path = NodePath("../MunicionManager")
 
 [node name="MunicionManager" type="Node" parent="." unique_id=1676619381]
 script = ExtResource("16_6l15b")

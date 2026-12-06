@@ -39,7 +39,7 @@ func _on_disparo_soltado(velocidad: Vector3, tipo_item: int) -> void:
 	if not _puede_instanciar_proyectil():
 		return
 
-	# Consume la siguiente prenda de la cola FIFO y recupera su estado (SUCIA, LAVADA o SECA).
+	# Consume únicamente la prenda correspondiente a la plataforma objetivo (SUCIA, LAVADA o SECA).
 	var estado_prenda: int = _obtener_y_consumir_estado_prenda()
 	if estado_prenda < 0:
 		return
@@ -56,18 +56,23 @@ func _puede_instanciar_proyectil() -> bool:
 	return true
 
 
-# Solicita al MunicionManager descontar la primera prenda disponible en cola.
-# No recibe parámetros. Devuelve: 'int' (el valor numérico de EstadoPrenda, o -1 si no hay munición).
+# Solicita al MunicionManager descontar una prenda del estado específico exigido por la plataforma apuntada.
+# No recibe parámetros. Devuelve: 'int' (el valor numérico de EstadoPrenda, o -1 si no hay munición de ese tipo).
 func _obtener_y_consumir_estado_prenda() -> int:
-	if _municion == null:
-		return PrendaProyectil.EstadoPrenda.SUCIA
+	var estado_objetivo: int = -1
+	if _equipment != null and _equipment.has_method("obtener_ultimo_estado_objetivo"):
+		estado_objetivo = _equipment.obtener_ultimo_estado_objetivo()
 
-	var estado_consumido: int = _municion.consumir_siguiente_prenda()
-	if estado_consumido < 0:
-		print("No tienes prendas en el inventario para disparar.")
+	if estado_objetivo < 0:
 		return -1
 
-	return estado_consumido
+	if _municion == null:
+		return estado_objetivo
+
+	if not _municion.consumir_prenda_estado(estado_objetivo):
+		return -1
+
+	return estado_objetivo
 
 
 # Instancia el RigidBody3D en la escena principal, evita que choque con el jugador y lo impulsa.
