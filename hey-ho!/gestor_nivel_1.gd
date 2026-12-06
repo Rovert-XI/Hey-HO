@@ -79,6 +79,7 @@ func _ready() -> void:
 
 	_resolver_escena_recolectable(raiz)
 	_calcular_puntos_muelle(raiz)
+	_crear_senalizacion_zona_entrega()
 
 	if _estaciones != null:
 		_secas_previas = _estaciones.secas
@@ -178,6 +179,55 @@ func _resolver_escena_recolectable(raiz: Node) -> void:
 			escena_prenda_recolectable = load(ruta) as PackedScene
 			if escena_prenda_recolectable != null:
 				return
+
+
+func _crear_senalizacion_zona_entrega() -> void:
+	if not is_instance_valid(_despacho) or _despacho.has_node("MarcaZonaEntrega"):
+		return
+
+	var marcas := Node3D.new()
+	marcas.name = "MarcaZonaEntrega"
+	_despacho.add_child(marcas)
+
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("#F5D992")
+	material.emission_enabled = true
+	material.emission = Color("#F5D992")
+	material.emission_energy_multiplier = 1.15
+
+	for i in range(14):
+		var z := -3.38 + float(i) * 0.52
+		_crear_segmento_entrega(marcas, Vector3(-0.74, 0.27, z), Vector3(0.045, 0.035, 0.28), material)
+		_crear_segmento_entrega(marcas, Vector3(0.74, 0.27, z), Vector3(0.045, 0.035, 0.28), material)
+	for i in range(4):
+		var x := -0.54 + float(i) * 0.36
+		_crear_segmento_entrega(marcas, Vector3(x, 0.27, -3.58), Vector3(0.20, 0.035, 0.045), material)
+		_crear_segmento_entrega(marcas, Vector3(x, 0.27, 3.58), Vector3(0.20, 0.035, 0.045), material)
+
+	var etiqueta := Label3D.new()
+	etiqueta.name = "EtiquetaZonaEntrega"
+	etiqueta.text = "ZONA DE ENTREGA"
+	etiqueta.position = Vector3(0.0, 0.30, 0.0)
+	etiqueta.rotation_degrees = Vector3(-90.0, 0.0, 90.0)
+	etiqueta.font_size = 120
+	etiqueta.pixel_size = 0.004
+	etiqueta.modulate = Color("#F5D992")
+	etiqueta.outline_size = 12
+	etiqueta.outline_modulate = Color("#0D1B2A")
+	etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	etiqueta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	marcas.add_child(etiqueta)
+
+
+func _crear_segmento_entrega(padre: Node3D, posicion: Vector3, tamano: Vector3, material: StandardMaterial3D) -> void:
+	var segmento := MeshInstance3D.new()
+	var malla := BoxMesh.new()
+	malla.size = tamano
+	segmento.mesh = malla
+	segmento.material_override = material
+	segmento.position = posicion
+	segmento.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	padre.add_child(segmento)
 
 
 func _calcular_puntos_muelle(raiz: Node) -> void:
