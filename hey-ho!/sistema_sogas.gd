@@ -41,6 +41,14 @@ const COSTO_REPARACION := 15
 const RES_AL_PASAR_NIVEL := 10.0
 const MADERA := Color("#8B5A2B")
 const ROJO := Color("#D63A3A")
+## Etapas de desgaste (0 = sana ... 3 = crítica): la resistencia por debajo de cada umbral sube de etapa.
+const UMBRALES_ETAPA := [70.0, 45.0, 30.0]
+const COLORES_ETAPA := [Color("#8B5A2B"), Color("#E3B52E"), Color("#F27A1D"), Color("#D63A3A")]
+const BRILLO_ETAPA := [0.0, 0.8, 1.7, 2.6]            # fuerza del brillo de la soga en cada etapa
+const GROSOR_ETAPA := [1.0, 1.0, 1.25, 1.5]           # la soga se engorda a medida que se desgasta, se nota de lejos
+const NOMBRES_ETAPA := ["", "Gastada", "Dañada", "Crítica"]
+## Cuántos segundos se muestra el cartel con el nombre de la etapa cuando la soga empeora.
+const T_AVISO_ETAPA := 3.0
 const ROJO_VIVO := Color("#FF2A2A")      # fase clara del parpadeo
 const ROJO_OSCURO := Color("#4A0D0D")    # fase oscura del parpadeo
 ## A cuántos metros (en x) de la soga tiene que estar la mano del pirata para poder repararla.
@@ -116,6 +124,8 @@ var rotas := {
 	"despacho": [false, false],
 }
 var avisos := {}                           # "plataforma+indice" -> cartel 3D "R" sobre la soga en peligro o rota
+var _etapa_previa := {}                    # "plataforma+indice" -> última etapa pintada (para detectar cuándo empeora)
+var _aviso_hasta := {}                     # "plataforma+indice" -> segundo hasta el que se muestra el cartel de etapa
 var barras_reparacion := {}                # plataforma -> barrita 3D que se llena mientras se repara
 var _indice_reparando := {"lavadora": -1, "tendedero": -1, "despacho": -1}   # soga que se está reparando
 var perdido := false
@@ -435,21 +445,50 @@ func _mostrar_barra_reparacion(p: String, fraccion: float) -> void:
 	barra.scale.x = maxf(fraccion, 0.001) * 1.2
 
 
-## Color de la soga según su desgaste: madera cuando está sana y cada vez más roja hasta llegar al máximo.
+## Etapa de desgaste de una soga según su resistencia: 0 sana, 1 gastada, 2 dañada, 3 crítica.
+static func etapa_de(resistencia: float) -> int:
+	var e := 0
+	for u: float in UMBRALES_ETAPA:
+		if resistencia < u:
+			e += 1
+	return e
+
+
+## Color de la soga según su etapa de desgaste (madera → ámbar → naranja → rojo).
 static func color_por_desgaste(resistencia: float) -> Color:
-	var desgaste := 1.0 - clampf(resistencia / RES_MAX, 0.0, 1.0)
-	return MADERA.lerp(ROJO, pow(desgaste, 1.3))
+	return COLORES_ETAPA[etapa_de(resistencia)]
 
 
 func _pintar(p: String, i: int) -> void:
 	var r: float = sogas[p][i]
 	var m: MeshInstance3D = visuales[p + str(i)]
 	var mat := m.material_override as StandardMaterial3D
+	var e := etapa_de(r)
 	m.visible = not rotas[p][i]            # la soga rota desaparece
-	m.scale = Vector3.ONE
-	mat.albedo_color = color_por_desgaste(r)
-	mat.emission_enabled = false
+	m.scale = Vector3(1.0, GROSOR_ETAPA[e], GROSOR_ETAPA[e])
+	mat.albedo_color = COLORES_ETAPA[e]
+	mat.emission_enabled = e > 0
+	mat.emission = COLORES_ETAPA[e]
+	mat.emission_energy_multiplier = BRILLO_ETAPA[e]
+	var anterior: int = _etapa_previa.get(p + str(i), 0)
+	_etapa_previa[p + str(i)] = e
+	if e > anterior and not rotas[p][i] and is_inside_tree():
+		_destellar(p, i, e)                 # la soga acaba de empeorar: destello + cartel con el nombre de la etapa
 	_actualizar_aviso(p, i)
+
+
+## Destello corto cuando una soga sube de etapa, y cartel con el nombre de la nueva etapa unos segundos.
+func _destellar(p: String, i: int, e: int) -> void:
+	var m: MeshInstance3D = visuales[p + str(i)]
+	var mat := m.material_override as StandardMaterial3D
+	var t := create_tween()
+	mat.emission_enabled = true
+	mat.emission_energy_multiplier = 6.0
+	m.scale = Vector3(1.0, 2.2, 2.2)
+	t.set_parallel(true)
+	t.tween_property(mat, "emission_energy_multiplier", BRILLO_ETAPA[e], 0.5)
+	t.tween_property(m, "scale", Vector3(1.0, GROSOR_ETAPA[e], GROSOR_ETAPA[e]), 0.5)
+	_aviso_hasta[p + str(i)] = Time.get_ticks_msec() / 1000.0 + T_AVISO_ETAPA
 
 
 ## Cartel sobre la soga: cuenta atrás de 10 s mientras se puede reparar gratis, y el costo cuando ya se rompió.
@@ -458,6 +497,8 @@ func _actualizar_aviso(p: String, i: int) -> void:
 	if cartel == null:
 		return
 	var restante: float = tiempo_rotura[p][i]
+	var base := 0.0014 * float((CARTELES[p + str(i)] as Array)[2])
+	cartel.pixel_size = base                       # tamaño normal (el cartel de etapa es más pequeño, ver abajo)
 	if rotas[p][i]:
 		cartel.visible = true
 		cartel.text = "¡ROTA! %d" % COSTO_REPARACION       # corto, para que quepa en el hueco de la soga sin pisar a los vecinos
@@ -466,6 +507,12 @@ func _actualizar_aviso(p: String, i: int) -> void:
 		cartel.visible = true
 		cartel.text = "¡R! %d s" % ceili(restante)
 		cartel.modulate = ROJO_VIVO if fmod(Time.get_ticks_msec() / 1000.0 * 4.0, 1.0) < 0.5 else Color.WHITE
+	elif _aviso_hasta.get(p + str(i), 0.0) > Time.get_ticks_msec() / 1000.0:
+		var e := etapa_de(sogas[p][i])
+		cartel.visible = e > 0
+		cartel.pixel_size = base * 0.65            # más chico que el de cuenta atrás: no pisa las plataformas vecinas
+		cartel.text = NOMBRES_ETAPA[e]
+		cartel.modulate = COLORES_ETAPA[e].lightened(0.25)
 	else:
 		cartel.visible = false
 
@@ -488,6 +535,7 @@ func _parpadear(p: String, i: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_animar_etapas()
 	if not perdido:
 		for p: String in tiempo_rotura.keys():
 			for i in 2:
@@ -504,6 +552,22 @@ func _process(delta: float) -> void:
 		mantener_reparacion(plataforma_cercana if plataforma_cercana != "" else plataforma_mas_danada(), delta)
 	else:
 		soltar_reparacion()
+
+
+## Latido lento de las sogas dañadas (etapa 2) y retirada del cartel de etapa cuando se acaba su tiempo.
+func _animar_etapas() -> void:
+	var ahora := Time.get_ticks_msec() / 1000.0
+	for p: String in SOGAS.keys():
+		for i in 2:
+			var k: String = p + str(i)
+			if _aviso_hasta.has(k) and _aviso_hasta[k] <= ahora:
+				_aviso_hasta.erase(k)
+				_actualizar_aviso(p, i)
+			if tiempo_rotura[p][i] >= 0.0 or rotas[p][i] or etapa_de(sogas[p][i]) != 2:
+				continue
+			var mat := (visuales[k] as MeshInstance3D).material_override as StandardMaterial3D
+			if mat != null and _aviso_hasta.get(k, 0.0) <= ahora:
+				mat.emission_energy_multiplier = BRILLO_ETAPA[2] * (0.75 + 0.25 * sin(ahora * 3.0))
 
 
 # ------------------------------------------------------------------ Teclas de prueba (solo con modo_prueba)

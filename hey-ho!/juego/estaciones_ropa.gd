@@ -315,10 +315,30 @@ func _obtener_altura_superficie() -> float:
 
 
 ## Crea un aro amarillo brillante sobre la superficie del agua con la prenda flotando en el centro.
+## Si la prenda cae fuera de lo que se ve (tiro muy fuerte), el charco queda en el borde de la pantalla, del mismo lado
+## hacia el que se lanzó, para que el jugador pueda verlo y rescatarlo con la caña en vez de perderlo.
+const MARGEN_PANTALLA := Rect2(0.06, 0.20, 0.88, 0.57)     # zona segura de la pantalla (fracción del ancho y del alto), sin el HUD
+
+
+func _acotar_a_pantalla(pos: Vector3) -> Vector3:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return pos
+	var vp := get_viewport().get_visible_rect().size
+	var zona := Rect2(vp * MARGEN_PANTALLA.position, vp * MARGEN_PANTALLA.size)
+	var pant := cam.unproject_position(pos)
+	if zona.has_point(pant) and not cam.is_position_behind(pos):
+		return pos                                           # ya está a la vista: no se toca
+	var c := Vector2(clampf(pant.x, zona.position.x, zona.end.x), clampf(pant.y, zona.position.y, zona.end.y))
+	var golpe: Variant = Plane(Vector3.UP, pos.y).intersects_ray(cam.project_ray_origin(c), cam.project_ray_normal(c))
+	return golpe as Vector3 if golpe != null else pos
+
+
 func _al_agua(estado: int, pos_global: Vector3) -> void:
 	var raiz_charco := Node3D.new()
 	add_child(raiz_charco)
-	raiz_charco.global_position = Vector3(pos_global.x, _obtener_altura_superficie(), pos_global.z)
+	var pos_visible := _acotar_a_pantalla(pos_global)
+	raiz_charco.global_position = Vector3(pos_visible.x, _obtener_altura_superficie(), pos_visible.z)
 
 	# 1. Aro exterior amarillo brillante (unshaded para que nunca lo oscurezcan sombras)
 	var aro := MeshInstance3D.new()
