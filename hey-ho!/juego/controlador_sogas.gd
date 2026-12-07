@@ -58,6 +58,7 @@ func _ready() -> void:
 		_punto_mano = pirata.find_child("PuntoMano", true, false) as Node3D
 	if sogas == null:
 		return
+	add_child(ControladorTutorial.new())            # botón "? Cómo jugar" (y tecla F1) con el video tutorial
 	EstadoJuego.asegurar_carga()
 	sogas.modo_prueba = false                       # sin teclas de prueba: solo los controles reales
 	_conectar_sol(raiz)
