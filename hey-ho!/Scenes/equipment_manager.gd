@@ -1,11 +1,15 @@
+# 'extends' indica que este script hereda de 'Node' (nodo lógico encargado de gestionar las herramientas del jugador).
 extends Node
+# 'class_name' registra esta clase globalmente para poder referenciarla por su nombre desde otros scripts.
 class_name EquipmentManager
 
+# 'signal' declara eventos propios que otros nodos (como LanzadorPrenda o el HUD) pueden escuchar sin acoplamiento directo.
 signal disparo_soltado(velocidad: Vector3, tipo_item: TipoItem)
 signal tension_cambiada(fraccion: float)
 signal piedras_cambiadas(cantidad: int)
 signal item_cambiado(item: int)
 
+# 'enum' define un conjunto cerrado de constantes numéricas para identificar cada herramienta o proyectil.
 enum TipoItem {
 	NINGUNO,
 	RESORTERA,
@@ -14,16 +18,19 @@ enum TipoItem {
 	PRENDA # Solo se usa como tipo de proyectil al disparar la resortera
 }
 
+# '@export_group' organiza las variables en secciones desplegables dentro del Inspector de Godot.
 @export_group("Referencias de Escena")
-@export var escena_resortera_3d: PackedScene
-@export var escena_roca_3d: PackedScene
-@export var escena_cana_pescar_3d: PackedScene
-@export var punto_mano_path: NodePath
-@export var trayectoria_path: NodePath
-@export var municion_manager_path: NodePath
+# 'PackedScene' almacena escenas (.tscn) listas para instanciarse en la mano del personaje o en el mundo 3D.
+@export var escena_resortera_3d: PackedScene = preload("res://Scenes/resortera_item.tscn")
+@export var escena_roca_3d: PackedScene = preload("res://Scenes/piedra_pirata.tscn")
+@export var escena_cana_pescar_3d: PackedScene = preload("res://Scenes/caña_pescar.tscn")
+# 'NodePath' guarda la ruta hacia otros nodos de la escena (PuntoMano, Trayectoria y MunicionManager).
+@export var punto_mano_path: NodePath 
+@export var trayectoria_path: NodePath 
+@export var municion_manager_path: NodePath 
 
 @export_group("Dinamica Resortera")
-@export var distancia_max_arrastre := 110.0
+@export var distancia_max_arrastre := 240.0
 @export var velocidad_horizontal_min := 2.5
 @export var velocidad_horizontal_max := 13.5
 @export var impulso_vertical_min := 3.5
@@ -39,6 +46,7 @@ enum TipoItem {
 @export var alcance_maximo_cana := 14.0
 @export var piedras_iniciales := 3
 
+# Variables públicas que mantienen el estado actual del equipamiento y las instancias 3D activas en la mano.
 var item_actual: TipoItem = TipoItem.NINGUNO
 var instancia_resortera: Node3D = null
 var instancia_roca: Node3D = null
@@ -46,30 +54,74 @@ var instancia_cana: CanaPescar = null
 var esta_tensando: bool = false
 var piedras_disponibles: int = 0
 
+# Variables privadas ('_' inicial) para controlar el arrastre del mouse, la mira y la plataforma apuntada.
 var _inicio_arrastre: Vector2 = Vector2.ZERO
 var _velocidad_tiro: Vector3 = Vector3.ZERO
 var _tiempo_ultimo_tiro_roca: float = -10.0
 var _textura_mira_roja: Texture2D = null
 
+# Almacena el estado de prenda requerido por la plataforma apuntada (-1 si no hay plataforma válida).
+var _estado_objetivo_actual: int = -1
+# Guarda el estado validado al soltar el clic para que LanzadorPrenda descuente exactamente ese tipo de ropa.
+var _ultimo_estado_objetivo_disparo: int = -1
+var _tiempo_ultimo_aviso: float = -10.0
+
+# '@onready' asigna cada nodo justo antes de '_ready()', cuando la jerarquía del jugador ya está cargada.
 @onready var _punto_mano: Node3D = get_node_or_null(punto_mano_path)
 @onready var _trayectoria: Node = get_node_or_null(trayectoria_path)
 @onready var _municion: MunicionManager = get_node_or_null(municion_manager_path) as MunicionManager
 
 
+# Callback que ejecuta Godot una sola vez cuando el nodo entra en la escena.
+# No recibe parámetros y '-> void' indica que no devuelve ningún valor.
 func _ready() -> void:
 	add_to_group("equipment_manager")
+	_resolver_dependencias_faltantes()
 	piedras_disponibles = maxi(piedras_iniciales, 0)
 	piedras_cambiadas.emit(piedras_disponibles)
+
+	# Si no se asignó la escena de la piedra en el Inspector, la carga automáticamente desde res://Scenes/.
 	if escena_roca_3d == null and ResourceLoader.exists("res://Scenes/piedra_pirata.tscn"):
 		escena_roca_3d = load("res://Scenes/piedra_pirata.tscn") as PackedScene
+
 	_crear_textura_mira_roja()
+	# Equipa la resortera (Slot 1) por defecto al iniciar el nivel.
 	seleccionar_item(1)
 
 
+# Busca automáticamente PuntoMano, TrayectoriaResortera y MunicionManager en toda la escena actual
+# incluso si PlayerPirata se instanció después de ejecutarse el '_ready()' de EquipmentManager.
+# No recibe parámetros y no devuelve valor (void).
+func _resolver_dependencias_faltantes() -> void:
+	var escena := get_tree().current_scene
+	var padre := get_parent()
+
+	if not is_instance_valid(_punto_mano):
+		if padre != null:
+			_punto_mano = padre.find_child("PuntoMano", true, false) as Node3D
+		if _punto_mano == null and escena != null:
+			_punto_mano = escena.find_child("PuntoMano", true, false) as Node3D
+
+	if not is_instance_valid(_trayectoria):
+		if padre != null:
+			_trayectoria = padre.find_child("TrayectoriaResortera", true, false)
+		if _trayectoria == null and escena != null:
+			_trayectoria = escena.find_child("TrayectoriaResortera", true, false)
+
+	if not is_instance_valid(_municion):
+		if padre != null:
+			_municion = padre.find_child("MunicionManager", true, false) as MunicionManager
+		if _municion == null and escena != null:
+			_municion = escena.find_child("MunicionManager", true, false) as MunicionManager
+
+# Restaura el cursor normal del sistema operativo cuando este nodo sale de la escena.
+# No recibe parámetros y no devuelve valor (void).
 func _exit_tree() -> void:
 	Input.set_custom_mouse_cursor(null)
 
 
+# Se ejecuta en cada fotograma visual para actualizar la parábola mientras el jugador mantiene tensada la resortera.
+# Recibe: '_delta' (float con el tiempo transcurrido desde el frame anterior). Devuelve: void.
 func _process(_delta: float) -> void:
 	if not esta_tensando:
 		return
@@ -81,6 +133,8 @@ func _process(_delta: float) -> void:
 	_actualizar_arco_desde_cursor(get_viewport().get_mouse_position())
 
 
+# Captura eventos globales de entrada mientras la resortera está tensada (soltar clic izquierdo o cancelar con derecho).
+# Recibe: 'event' (InputEvent del mouse o teclado). Devuelve: void.
 func _input(event: InputEvent) -> void:
 	if not esta_tensando:
 		return
@@ -92,6 +146,8 @@ func _input(event: InputEvent) -> void:
 	_procesar_entrada_apuntado(event)
 
 
+# Procesa teclas numéricas (1, 2, 3) y clics iniciales cuando el jugador aún no está tensando la resortera.
+# Recibe: 'event' (InputEvent). Devuelve: void.
 func _unhandled_input(event: InputEvent) -> void:
 	if _procesar_cambio_slot_por_teclado(event):
 		return
@@ -115,10 +171,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 		# Lógica de tensado para la resortera (Slot 1).
-		if event.button_index == MOUSE_BUTTON_LEFT and item_actual == TipoItem.RESORTERA and _puede_usar_resortera():
-			_iniciar_tension(get_viewport().get_mouse_position())
+		if event.button_index == MOUSE_BUTTON_LEFT and item_actual == TipoItem.RESORTERA:
+			if _puede_usar_resortera():
+				_iniciar_tension(get_viewport().get_mouse_position())
+			else:
+				_mostrar_aviso_hud("No tienes prendas en el inventario.")
 
 
+# Cambia la herramienta equipada según el número de casilla (1 = Resortera, 2 = Roca, 3 = Caña) y actualiza su modelo 3D.
+# Recibe: 'indice_slot' (int). Devuelve: void.
 func seleccionar_item(indice_slot: int) -> void:
 	_cancelar_tension()
 	item_actual = _convertir_slot_a_item(indice_slot)
@@ -127,12 +188,22 @@ func seleccionar_item(indice_slot: int) -> void:
 	_actualizar_modelo_en_mano()
 
 
+# Devuelve el estado de prenda (0 = SUCIA, 1 = LAVADA, 2 = SECA) que exige la plataforma del último tiro válido.
+# No recibe parámetros. Devuelve: 'int'.
+func obtener_ultimo_estado_objetivo() -> int:
+	return _ultimo_estado_objetivo_disparo
+
+
+# Verifica si el inventario tiene al menos una prenda disponible para permitir tensar la resortera.
+# No recibe parámetros. Devuelve: 'bool'.
 func _puede_usar_resortera() -> bool:
-	if _municion != null:
+	if _municion != null and _municion.has_method("tiene_prendas"):
 		return _municion.tiene_prendas()
 	return true
 
 
+# Proyecta un rayo desde la cámara hacia el cursor para lanzar una piedra en línea directa hacia el punto elegido.
+# Recibe: 'posicion_pantalla' (Vector2 con las coordenadas del clic). Devuelve: void.
 func _intentar_lanzar_roca_al_cursor(posicion_pantalla: Vector2) -> void:
 	var ahora := Time.get_ticks_msec() * 0.001
 	if ahora - _tiempo_ultimo_tiro_roca < cooldown_roca:
@@ -201,6 +272,8 @@ func _intentar_lanzar_roca_al_cursor(posicion_pantalla: Vector2) -> void:
 	disparo_soltado.emit(proyectil.linear_velocity, TipoItem.ROCA)
 
 
+# Corrige ligeramente el punto de impacto hacia un loro visible si el rayo del cursor pasa dentro de 'radio_asistencia_loro'.
+# Recibe: 'origen_rayo' (Vector3), 'direccion_rayo' (Vector3) y 'punto_fallback' (Vector3). Devuelve: 'Vector3'.
 func _aplicar_asistencia_loro(origen_rayo: Vector3, direccion_rayo: Vector3, punto_fallback: Vector3) -> Vector3:
 	var mejor_punto := punto_fallback
 	var menor_distancia := radio_asistencia_loro
@@ -230,6 +303,8 @@ func _aplicar_asistencia_loro(origen_rayo: Vector3, direccion_rayo: Vector3, pun
 	return mejor_punto
 
 
+# Reproduce una animación rápida de escala en la piedra de la mano para simular que aparece una nueva tras lanzar.
+# No recibe parámetros y no devuelve valor (void).
 func _animar_lanzamiento_mano() -> void:
 	if not is_instance_valid(instancia_roca):
 		return
@@ -238,6 +313,8 @@ func _animar_lanzamiento_mano() -> void:
 	tween.tween_property(instancia_roca, "scale", Vector3.ONE * 0.85, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+# Calcula el punto donde caerá el anzuelo al hacer clic y ordena a la caña lanzar el sedal.
+# Recibe: 'posicion_pantalla' (Vector2). Devuelve: void.
 func _intentar_lanzar_cana_al_cursor(posicion_pantalla: Vector2) -> void:
 	var camara: Camera3D = get_viewport().get_camera_3d()
 	if camara == null or _punto_mano == null or instancia_cana == null:
@@ -267,6 +344,7 @@ func _intentar_lanzar_cana_al_cursor(posicion_pantalla: Vector2) -> void:
 			return
 		punto_impacto = interseccion as Vector3
 
+	# Limita el alcance máximo del lanzamiento de la caña de pescar.
 	var vector_hacia_objetivo: Vector3 = punto_impacto - _punto_mano.global_position
 	if vector_hacia_objetivo.length() > alcance_maximo_cana:
 		vector_hacia_objetivo = vector_hacia_objetivo.limit_length(alcance_maximo_cana)
@@ -279,6 +357,8 @@ func _intentar_lanzar_cana_al_cursor(posicion_pantalla: Vector2) -> void:
 	instancia_cana.lanzar_hacia_punto(punto_impacto, objeto_tocado)
 
 
+# Recorre los nodos padres desde PuntoMano hasta hallar el cuerpo físico del jugador (CharacterBody3D).
+# No recibe parámetros. Devuelve: 'PhysicsBody3D' (o null si no existe).
 func _obtener_cuerpo_jugador() -> PhysicsBody3D:
 	if _punto_mano == null:
 		return null
@@ -290,6 +370,8 @@ func _obtener_cuerpo_jugador() -> PhysicsBody3D:
 	return null
 
 
+# Reúne los RID de colisión del jugador y de sus herramientas en mano para que los raycasts los ignoren.
+# No recibe parámetros. Devuelve: 'Array[RID]'.
 func _obtener_rids_ignorados() -> Array[RID]:
 	var rids: Array[RID] = []
 	for nodo in get_tree().get_nodes_in_group("ignorar_trayectoria"):
@@ -305,6 +387,8 @@ func _obtener_rids_ignorados() -> Array[RID]:
 	return rids
 
 
+# Detecta si el jugador presionó las teclas 1, 2 o 3 para cambiar de ítem rápido.
+# Recibe: 'event' (InputEvent). Devuelve: 'bool' (true si consumió la tecla).
 func _procesar_cambio_slot_por_teclado(event: InputEvent) -> bool:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return false
@@ -323,9 +407,13 @@ func _procesar_cambio_slot_por_teclado(event: InputEvent) -> bool:
 			return false
 
 
+# Gestiona el movimiento del mouse y el soltado del botón mientras la resortera está tensada.
+# Recibe: 'event' (InputEvent). Devuelve: void.
 func _procesar_entrada_apuntado(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			# Actualiza el punto de caída con la posición exacta al soltar el clic antes de validar.
+			_actualizar_arco_desde_cursor(event.position)
 			_soltar_y_disparar()
 			return
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -336,42 +424,131 @@ func _procesar_entrada_apuntado(event: InputEvent) -> void:
 		_actualizar_arco_desde_cursor(event.position)
 
 
+# Activa el modo de tensado de la resortera y guarda el punto inicial donde se presionó el mouse.
+# Recibe: 'posicion_pantalla' (Vector2). Devuelve: void.
 func _iniciar_tension(posicion_pantalla: Vector2) -> void:
 	esta_tensando = true
 	_inicio_arrastre = posicion_pantalla
 	_velocidad_tiro = Vector3.ZERO
+	_estado_objetivo_actual = -1
 
 
+# Calcula la parábola, consulta si enganchó una plataforma válida y actualiza el color y el HUD.
+# Recibe: 'posicion_actual' (Vector2 con la posición actual del cursor). Devuelve: void.
 func _actualizar_arco_desde_cursor(posicion_actual: Vector2) -> void:
+	# Asegura que PuntoMano y TrayectoriaResortera estén enlazados antes de trazar la curva.
+	_resolver_dependencias_faltantes()
+
 	var limite: float = maxf(distancia_max_arrastre, 1.0)
 	var jalon: Vector2 = (posicion_actual - _inicio_arrastre).limit_length(limite)
 
-	_velocidad_tiro = _calcular_velocidad_360(jalon, limite)
+	var velocidad_libre: Vector3 = _calcular_velocidad_360(jalon, limite)
+	_velocidad_tiro = velocidad_libre
 	tension_cambiada.emit(clampf(jalon.length() / limite, 0.0, 1.0))
 
 	if _trayectoria != null and _trayectoria.has_method("mostrar_trayectoria"):
-		_trayectoria.mostrar_trayectoria(_obtener_origen_disparo(), _velocidad_tiro)
+		_trayectoria.mostrar_trayectoria(_obtener_origen_disparo(), velocidad_libre)
 
+	# Consulta qué plataforma detectó la trayectoria y si enganchó la parábola a esa estación.
+	if _trayectoria != null and _trayectoria.has_method("obtener_estado_objetivo"):
+		_estado_objetivo_actual = _trayectoria.obtener_estado_objetivo()
+	else:
+		_estado_objetivo_actual = -1
 
+	if _trayectoria != null and _trayectoria.has_method("obtener_velocidad_final"):
+		var vel_enganche: Vector3 = _trayectoria.obtener_velocidad_final()
+		if vel_enganche.length_squared() > 0.01:
+			_velocidad_tiro = vel_enganche
+			var dir_enganche := Vector3(vel_enganche.x, 0.0, vel_enganche.z)
+			if dir_enganche.length_squared() > 0.0001:
+				_rotar_mano_hacia(dir_enganche.normalized())
+
+	# Verifica si el jugador tiene al menos 1 prenda del tipo que exige esa plataforma.
+	var tiene_disponible: bool = false
+	if _municion != null and _municion.has_method("obtener_cantidad_por_estado") and _estado_objetivo_actual >= 0:
+		tiene_disponible = _municion.obtener_cantidad_por_estado(_estado_objetivo_actual as PrendaProyectil.EstadoPrenda) > 0
+
+	if _trayectoria != null and _trayectoria.has_method("actualizar_color_objetivo"):
+		_trayectoria.actualizar_color_objetivo(_estado_objetivo_actual, tiene_disponible)
+
+	# Ilumina en el HUD inferior el cuadro de la prenda que saldrá disparada.
+	if _municion != null and _municion.has_method("establecer_estado_objetivo"):
+		_municion.establecer_estado_objetivo(_estado_objetivo_actual)
+
+# Valida que el tiro apunte a una estación correcta y que haya prendas de ese estado antes de emitir el disparo.
+# No recibe parámetros y no devuelve valor (void).
 func _soltar_y_disparar() -> void:
 	var velocidad_final: Vector3 = _velocidad_tiro
+	var estado_objetivo: int = _estado_objetivo_actual
 	_cancelar_tension()
 
 	if velocidad_final.length_squared() <= 0.01:
 		return
 
-	if item_actual == TipoItem.RESORTERA and _puede_usar_resortera():
-		disparo_soltado.emit(velocidad_final, TipoItem.PRENDA)
+	if item_actual != TipoItem.RESORTERA or not _puede_usar_resortera():
+		return
+
+	# Impide disparar si el tiro no apunta hacia una plataforma válida (lavadoras, tendedero o despacho).
+	if estado_objetivo < 0:
+		_mostrar_aviso_hud("Apunta hacia las lavadoras, el tendedero o el muelle de entrega.")
+		return
+
+	# Impide disparar si el jugador no tiene prendas del tipo exacto que requiere esa plataforma.
+	if _municion != null and _municion.has_method("obtener_cantidad_por_estado"):
+		var cantidad_disponible: int = _municion.obtener_cantidad_por_estado(estado_objetivo as PrendaProyectil.EstadoPrenda)
+		if cantidad_disponible <= 0:
+			_mostrar_aviso_faltante_estado(estado_objetivo)
+			return
+
+	_ultimo_estado_objetivo_disparo = estado_objetivo
+	disparo_soltado.emit(velocidad_final, TipoItem.PRENDA)
 
 
+# Cancela el tensado, limpia la curva visual y apaga el resaltado del HUD.
+# No recibe parámetros y no devuelve valor (void).
 func _cancelar_tension() -> void:
 	esta_tensando = false
 	_velocidad_tiro = Vector3.ZERO
+	_estado_objetivo_actual = -1
 	tension_cambiada.emit(0.0)
+	if _municion != null and _municion.has_method("establecer_estado_objetivo"):
+		_municion.establecer_estado_objetivo(-1)
 	if _trayectoria != null and _trayectoria.has_method("ocultar_trayectoria"):
 		_trayectoria.ocultar_trayectoria()
 
 
+# Muestra un mensaje específico en pantalla indicando qué tipo de ropa hace falta según la plataforma apuntada.
+# Recibe: 'estado' (int del enum EstadoPrenda). Devuelve: void.
+func _mostrar_aviso_faltante_estado(estado: int) -> void:
+	match estado:
+		PrendaProyectil.EstadoPrenda.SUCIA:
+			_mostrar_aviso_hud("No tienes ropa sucia para llevar a las lavadoras.")
+		PrendaProyectil.EstadoPrenda.LAVADA:
+			_mostrar_aviso_hud("No tienes ropa lavada para colgar en el tendedero.")
+		PrendaProyectil.EstadoPrenda.SECA:
+			_mostrar_aviso_hud("No tienes ropa limpia para entregar.")
+
+
+# Envía un aviso temporal al nodo HUD principal evitando que se repita varias veces por segundo.
+# Recibe: 'mensaje' (String). Devuelve: void.
+func _mostrar_aviso_hud(mensaje: String) -> void:
+	var ahora := Time.get_ticks_msec() * 0.001
+	if ahora - _tiempo_ultimo_aviso < 1.2:
+		return
+	_tiempo_ultimo_aviso = ahora
+
+	var escena := get_tree().current_scene
+	if escena == null:
+		return
+	var hud := escena.find_child("HUD", true, false)
+	if hud == null:
+		hud = escena.find_child("Hud", true, false)
+	if hud != null and hud.has_method("mostrar_aviso"):
+		hud.mostrar_aviso(mensaje)
+
+
+# Método heredado de compatibilidad para lanzar una piedra directa con Tween hacia el loro.
+# Recibe: 'posicion_pantalla' (Vector2). Devuelve: void.
 func _intentar_lanzar_piedra(posicion_pantalla: Vector2) -> void:
 	if piedras_disponibles <= 0 or _punto_mano == null:
 		return
@@ -411,6 +588,8 @@ func _intentar_lanzar_piedra(posicion_pantalla: Vector2) -> void:
 	)
 
 
+# Convierte el vector de arrastre 2D en pantalla en un vector de velocidad 3D alineado con la cámara.
+# Recibe: 'jalon' (Vector2) y 'limite' (float). Devuelve: 'Vector3'.
 func _calcular_velocidad_360(jalon: Vector2, limite: float) -> Vector3:
 	if jalon.length() < 6.0:
 		return Vector3.ZERO
@@ -439,6 +618,8 @@ func _calcular_velocidad_360(jalon: Vector2, limite: float) -> Vector3:
 	return direccion_horizontal * rapidez_horizontal + Vector3.UP * rapidez_vertical
 
 
+# Obtiene los vectores 'adelante' y 'derecha' de la cámara proyectados sobre el plano horizontal (Y = 0).
+# No recibe parámetros. Devuelve: 'Array[Vector3]'.
 func _obtener_ejes_horizontales_camara() -> Array[Vector3]:
 	var camara: Camera3D = get_viewport().get_camera_3d()
 	if camara == null:
@@ -455,6 +636,8 @@ func _obtener_ejes_horizontales_camara() -> Array[Vector3]:
 	return [forward, right]
 
 
+# Orienta el nodo PuntoMano hacia la dirección del lanzamiento y lo cambia de lado izquierdo/derecho según el tiro.
+# Recibe: 'direccion_horizontal' (Vector3). Devuelve: void.
 func _rotar_mano_hacia(direccion_horizontal: Vector3) -> void:
 	if _punto_mano == null:
 		return
@@ -470,6 +653,8 @@ func _rotar_mano_hacia(direccion_horizontal: Vector3) -> void:
 		_punto_mano.look_at(objetivo, Vector3.UP)
 
 
+# Devuelve la posición global desde donde nacen los proyectiles y la parábola de apuntado.
+# No recibe parámetros. Devuelve: 'Vector3'.
 func _obtener_origen_disparo() -> Vector3:
 	if _punto_mano != null:
 		return _punto_mano.global_position
@@ -478,6 +663,8 @@ func _obtener_origen_disparo() -> Vector3:
 	return Vector3.ZERO
 
 
+# Traduce el índice numérico de la barra rápida (1, 2, 3) al valor correspondiente del enum TipoItem.
+# Recibe: 'indice_slot' (int). Devuelve: 'TipoItem'.
 func _convertir_slot_a_item(indice_slot: int) -> TipoItem:
 	match indice_slot:
 		1:
@@ -490,6 +677,8 @@ func _convertir_slot_a_item(indice_slot: int) -> TipoItem:
 			return TipoItem.NINGUNO
 
 
+# Cambia el puntero del ratón a una mira roja cuando la piedra está equipada y lo restaura para los demás ítems.
+# No recibe parámetros y no devuelve valor (void).
 func _actualizar_cursor() -> void:
 	if item_actual == TipoItem.ROCA and _textura_mira_roja != null:
 		Input.set_custom_mouse_cursor(_textura_mira_roja, Input.CURSOR_ARROW, Vector2(12, 12))
@@ -497,6 +686,8 @@ func _actualizar_cursor() -> void:
 		Input.set_custom_mouse_cursor(null)
 
 
+# Dibuja proceduralmente en memoria una imagen de 24x24 píxeles con forma de mira roja para lanzar piedras.
+# No recibe parámetros y no devuelve valor (void).
 func _crear_textura_mira_roja() -> void:
 	var tam := 24
 	var centro := Vector2(11.5, 11.5)
@@ -521,6 +712,8 @@ func _crear_textura_mira_roja() -> void:
 	_textura_mira_roja = ImageTexture.create_from_image(img)
 
 
+# Elimina el modelo 3D anterior en PuntoMano e instancia el correspondiente a la herramienta recién equipada.
+# No recibe parámetros y no devuelve valor (void).
 func _actualizar_modelo_en_mano() -> void:
 	if is_instance_valid(instancia_resortera):
 		instancia_resortera.queue_free()
@@ -555,6 +748,8 @@ func _actualizar_modelo_en_mano() -> void:
 		_registrar_en_grupo_ignorar(instancia_cana)
 
 
+# Añade el nodo equipado y todas sus colisiones hijas al grupo 'ignorar_trayectoria' para no bloquear los rayos.
+# Recibe: 'raiz' (Node). Devuelve: void.
 func _registrar_en_grupo_ignorar(raiz: Node) -> void:
 	raiz.add_to_group("ignorar_trayectoria")
 	for hijo in raiz.find_children("*", "CollisionObject3D", true, false):

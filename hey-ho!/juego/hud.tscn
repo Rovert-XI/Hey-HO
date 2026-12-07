@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bx6u2tluttwhb" path="res://Assets/Cuadros_Inventario/BttnPiedra/normal.png" id="5_piedra"]
 [ext_resource type="Texture2D" uid="uid://cd2li2ndmfr0r" path="res://Assets/Cuadros_Inventario/BttnCanaPescar/normal.png" id="6_cana"]
 [ext_resource type="PackedScene" uid="uid://c2o7t118nfdbk" path="res://juego/hud_inventario_prendas.tscn" id="7_hud_prendas"]
+[ext_resource type="PackedScene" uid="uid://brcnc58gck7vl" path="res://juego/hud_herramientas.tscn" id="8_wvtgw"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 14.0
@@ -291,6 +292,7 @@ mouse_filter = 2
 color = Color(0.79607844, 0.8862745, 0.99607843, 1)
 
 [node name="PanelInventario" type="PanelContainer" parent="Raiz/Inferior/ColumnaInferior" unique_id=1873582656]
+visible = false
 layout_mode = 0
 offset_left = 314.0
 offset_top = -96.0
@@ -526,6 +528,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="BordeAlerta" type="Panel" parent="Raiz" unique_id=1964254512]
@@ -538,3 +542,5 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_rvuhm")
+
+[node name="HudHerramientas" parent="." unique_id=1564411087 instance=ExtResource("8_wvtgw")]
